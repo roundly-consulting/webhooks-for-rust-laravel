@@ -129,6 +129,17 @@
             }
         },
         {
+            "name": "twelve digit timestamp past year 9999",
+            "headers": {
+                "webhook-id": "msg_01JCDEF0000000000000000000",
+                "webhook-timestamp": "999999999999",
+                "webhook-signature": "v1,Nwl36Rvbn1xO29I4VEpYVwe7HJ3vZuLKGz6KoEVZDFI="
+            },
+            "expected": {
+                "reason": "stale_timestamp"
+            }
+        },
+        {
             "name": "signed timestamp past the tolerance",
             "headers": {
                 "webhook-id": "msg_01JCDEF0000000000000000000",

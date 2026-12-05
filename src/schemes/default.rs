@@ -85,10 +85,12 @@ impl SignatureScheme for DefaultScheme {
         let seconds: i64 = timestamp
             .parse()
             .map_err(|_| rejected(RejectionReason::InvalidTimestamp))?;
-        let signed_at = Timestamp::from_second(seconds).map_err(|_| rejected(RejectionReason::InvalidTimestamp))?;
-        if (request.received_at.as_second() - seconds).abs() > request.tolerance_seconds {
+        // The tolerance first, on the raw seconds: a time past year 9999 is stale (as in PHP),
+        // not malformed.
+        if request.received_at.as_second().abs_diff(seconds) > request.tolerance_seconds.unsigned_abs() {
             return Err(rejected(RejectionReason::StaleTimestamp));
         }
+        let signed_at = Timestamp::from_second(seconds).map_err(|_| rejected(RejectionReason::InvalidTimestamp))?;
         // Any visible ASCII (the spec does not narrow the id; the MAC covers it either way).
         if !is(&ID, id) || signature.len() > Self::MAX_HEADER_BYTES {
             return Err(rejected(RejectionReason::InvalidSignature));

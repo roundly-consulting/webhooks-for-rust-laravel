@@ -43,3 +43,5 @@ All notable changes to `webhooks-for-rust-laravel` are documented in this file. 
   `handler_failed` when the worker fails the job itself. New `MaxAttemptsExceeded` error.
 - `webhooks:rotate-secret --grace` past `i64` saturates and is refused as too long, as in PHP,
   instead of rotating with the default grace.
+- The default scheme answers `stale_timestamp` for a timestamp past year 9999, as PHP does, not
+  `invalid_timestamp`.
