@@ -25,3 +25,12 @@ pub(crate) fn read(stored: Option<&str>) -> Option<String> {
     }
     stored.strip_prefix(PLAIN).map(str::to_owned)
 }
+
+/// A row the database returned but a column of which could not be read (a value that no longer
+/// decrypts).
+pub(crate) fn undecodable(error: &laravel::Error) -> bool {
+    matches!(
+        error.downcast_ref::<laravel::db::sqlx::Error>(),
+        Some(laravel::db::sqlx::Error::ColumnDecode { .. })
+    )
+}

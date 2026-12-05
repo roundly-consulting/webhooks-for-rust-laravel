@@ -7,7 +7,7 @@ use super::SendWebhook;
 use crate::config::WebhooksConfig;
 use crate::error::WebhooksError;
 use crate::models::{OutboundDelivery, OutboundEndpoint};
-use crate::support::event_types;
+use crate::support::{event_types, stored};
 
 /// Queues one event for every enabled endpoint subscribed to it: the owner's endpoints, or
 /// without an owner the endpoints that have none.
@@ -44,15 +44,27 @@ impl BroadcastWebhook {
         event_type: &str,
         owner: Option<&ModelRef>,
     ) -> Result<Vec<OutboundEndpoint>, WebhooksError> {
-        let endpoints = owned(OutboundEndpoint::not_trashed(), owner)?
+        // The ids first (plain columns), then each endpoint: one whose encrypted columns no
+        // longer decrypt is reported and skipped, never failing the whole broadcast.
+        let ids: Vec<i64> = owned(OutboundEndpoint::not_trashed(), owner)?
             .filter(OutboundEndpoint::enabled.eq(true))
             .order_by(OutboundEndpoint::id)
-            .get()
+            .pluck(OutboundEndpoint::id)
             .await?;
-        Ok(endpoints
-            .into_iter()
-            .filter(|endpoint| endpoint.subscribes_to(event_type))
-            .collect())
+        let mut endpoints = Vec::with_capacity(ids.len());
+        for id in ids {
+            match OutboundEndpoint::query()
+                .filter(OutboundEndpoint::id.eq(id))
+                .first()
+                .await
+            {
+                Ok(Some(endpoint)) if endpoint.subscribes_to(event_type) => endpoints.push(endpoint),
+                Ok(_) => {}
+                Err(error) if stored::undecodable(&error) => laravel::report(error),
+                Err(error) => return Err(error.into()),
+            }
+        }
+        Ok(endpoints)
     }
 }
 

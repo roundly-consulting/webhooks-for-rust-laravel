@@ -52,6 +52,7 @@ All notable changes to `webhooks-for-rust-laravel` are documented in this file. 
 - `WEBHOOKS_DELIVERY_RETENTION_DAYS=forever` keeps delivery rows forever (PHP's `null`); a blank
   environment value reads as unset, so it can't say it.
 - `webhooks:install` prints `laravel migrate`, not the PHP twin's `php artisan migrate`.
+- A broadcast skips (and reports) an endpoint whose encrypted columns no longer decrypt instead of failing for every endpoint.
 
 ### Removed
 

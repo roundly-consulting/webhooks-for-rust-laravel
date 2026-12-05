@@ -19,7 +19,7 @@ use crate::events::{DeliveryFailed, DeliverySucceeded, fire};
 use crate::models::{OutboundAttempt, OutboundDelivery, OutboundEndpoint};
 use crate::schemes::{DefaultScheme, EndpointSecrets, OutgoingWebhook, Rfc9421Scheme, schemes};
 use crate::support::backoff::Backoff;
-use crate::support::{body, clock, committed, headers, policy};
+use crate::support::{body, clock, committed, headers, policy, stored};
 
 /// Seconds a claim outlives the request's own time budget.
 const CLAIM_SLACK: i64 = 30;
@@ -135,7 +135,7 @@ impl AttemptDelivery {
             .await
         {
             Ok(endpoint) => endpoint,
-            Err(error) => {
+            Err(error) if stored::undecodable(&error) => {
                 // A row whose encrypted columns no longer decrypt (a rotated APP_KEY, a corrupt
                 // value): still an attempt, recorded `unexpected` and retried until
                 // `max_attempts` ends it, as the PHP twin's lazy cast does. Left unrecorded, the
@@ -152,6 +152,7 @@ impl AttemptDelivery {
                 }
                 return Ok(Delivered::Done);
             }
+            Err(error) => return Err(error.into()),
         };
         let Some(mut endpoint) = endpoint.filter(|endpoint| endpoint.enabled) else {
             update!(delivery {

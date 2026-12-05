@@ -8,6 +8,7 @@ use laravel::model::{Created, update};
 use laravel::queue;
 use laravel::testing::prelude::*;
 use serde_json::json;
+use webhooks_for_rust_laravel::data::PruneOptions;
 use webhooks_for_rust_laravel::enums::{AttemptError, OutboundStatus};
 use webhooks_for_rust_laravel::models::{OutboundAttempt, OutboundDelivery, OutboundEndpoint};
 use webhooks_for_rust_laravel::webhooks;
@@ -185,8 +186,27 @@ async fn prune_never_clears_a_body_that_was_redelivered_meanwhile(app: Applicati
         .query(laravel::db::sqlx::AssertSqlSafe(trigger))
         .statement()
         .await?;
-    let result = webhooks().await?.prune(Default::default()).await?;
+    let result = webhooks().await?.prune(PruneOptions::default()).await?;
     assert_eq!(result.outbound_bodies, 500);
     assert_eq!(reload(last).await?.body.as_deref(), Some("raw:{}"));
+    Ok(())
+}
+
+#[laravel::test(app = common::create)]
+async fn one_undecryptable_endpoint_does_not_fail_a_broadcast(app: Application) -> laravel::Result<()> {
+    common::local_fake(&app);
+    let _queue = queue::fake();
+    let broken = common::outbound("http://local.test/broken").await?;
+    let healthy = common::outbound("http://local.test/healthy").await?;
+    let id = broken.id;
+    laravel::db::query!("UPDATE webhook_outbound_endpoints SET secret = 'garbage' WHERE id = {id}")
+        .statement()
+        .await?;
+    let deliveries = webhooks()
+        .await?
+        .broadcast("invoice.paid", json!({"invoice": 42}), None)
+        .await?;
+    assert_eq!(deliveries.len(), 1);
+    assert_eq!(deliveries[0].endpoint_id, healthy.id);
     Ok(())
 }
