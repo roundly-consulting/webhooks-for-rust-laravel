@@ -31,8 +31,17 @@ delivery log, secret rotation and replay. Wire-compatible with
 Requires Rust 1.99 and Laravel Rust 0.2.
 
 ```bash
-cargo add webhooks-for-rust-laravel sentinel-for-rust-laravel http-client-rate-limits-for-rust-laravel safe-fetch-for-rust-laravel
+cargo add webhooks-for-rust-laravel
+cargo add sentinel-for-rust-laravel
+cargo add safe-fetch-for-rust-laravel
+cargo add http-client-rate-limits-for-rust-laravel
+cargo add package-toolkit-for-rust-laravel
 ```
+
+Your application's own `laravel-rust` driver feature (`database-sqlite`, `database-postgres` or
+`database-mysql`) completes the build: the crate's `sqlite` / `postgres` / `mysql` features are for
+standalone builds, tests and docs.rs only. The three providers webhooks builds on
+must be registered too; the toolkit gives you `ModelRef`, for naming an owner yourself.
 
 ## Usage
 
