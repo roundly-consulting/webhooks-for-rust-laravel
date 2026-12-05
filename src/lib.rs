@@ -58,6 +58,8 @@ mod traits;
 pub use accessors::{InboundWebhooks, OutboundWebhooks, OwnerWebhooks};
 pub use config::WebhooksConfig;
 pub use contract::{WebhooksApi, webhooks};
+/// Re-exported for the enums' `label()` and `options()`, so hosts need no enums line.
+pub use enums_for_rust_laravel::Helpers;
 pub use error::WebhooksError;
 pub use fake::{AnyEndpoint, RecordedBroadcast, Sent, SentWebhook, WebhooksFake};
 pub use jobs::{DeliverWebhook, HandlerTimedOut, MaxAttemptsExceeded, ProcessInboundDelivery};
@@ -65,6 +67,8 @@ pub use listener::{BroadcastsAsWebhook, broadcast_as_webhook};
 pub use manager::WebhooksManager;
 /// Re-exported for custom signature schemes (`#[async_trait] impl SignatureScheme for …`).
 pub use package_toolkit_for_rust_laravel::async_trait;
+/// Re-exported for naming owners (`ModelRef::of(&team)`), so hosts need no toolkit line.
+pub use package_toolkit_for_rust_laravel::reference::{ModelRef, RefKey};
 pub use provider::WebhooksServiceProvider;
 pub use traits::HasWebhooks;
 
