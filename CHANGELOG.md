@@ -38,3 +38,6 @@ All notable changes to `webhooks-for-rust-laravel` are documented in this file. 
   started meanwhile keeps it.
 - Inbound: a padded or blank `id_header` scheme option is read as the scheme reads it, so a resent
   RFC 9421 request whose delivery is stored answers 200 duplicate, not 401 `replayed`.
+- Inbound jobs: `WEBHOOKS_INBOUND_HANDLER_TRIES` bounds every try (releases count, as in PHP), an
+  error around the handler on the last try fails the delivery, and a `failed` hook records
+  `handler_failed` when the worker fails the job itself. New `MaxAttemptsExceeded` error.

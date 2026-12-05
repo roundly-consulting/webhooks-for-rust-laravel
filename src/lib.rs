@@ -60,7 +60,7 @@ pub use config::WebhooksConfig;
 pub use contract::{WebhooksApi, webhooks};
 pub use error::WebhooksError;
 pub use fake::{AnyEndpoint, RecordedBroadcast, Sent, SentWebhook, WebhooksFake};
-pub use jobs::{DeliverWebhook, HandlerTimedOut, ProcessInboundDelivery};
+pub use jobs::{DeliverWebhook, HandlerTimedOut, MaxAttemptsExceeded, ProcessInboundDelivery};
 pub use listener::{BroadcastsAsWebhook, broadcast_as_webhook};
 pub use manager::WebhooksManager;
 /// Re-exported for custom signature schemes (`#[async_trait] impl SignatureScheme for …`).

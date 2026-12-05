@@ -93,10 +93,12 @@ impl ProcessInboundDelivery {
         code: &str,
         run: Option<i64>,
     ) -> Result<(), WebhooksError> {
-        // Only the current run, and never a processed one.
+        // Only the current run, never a processed one, and once (the job's `failed` hook may
+        // follow a failure the job recorded itself).
         let mut query = InboundDelivery::not_trashed()
             .filter(InboundDelivery::id.eq(delivery_id))
-            .filter(InboundDelivery::status.ne(InboundStatus::Processed));
+            .filter(InboundDelivery::status.ne(InboundStatus::Processed))
+            .filter(InboundDelivery::status.ne(InboundStatus::Failed));
         if let Some(run) = run {
             query = query.filter(InboundDelivery::runs.eq(run));
         }

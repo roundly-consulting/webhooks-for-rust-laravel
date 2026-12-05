@@ -250,3 +250,28 @@ async fn inbound_webhook_helpers_read_payload_headers_and_owner(app: Application
     handlers().forget("processing-helpers");
     Ok(())
 }
+
+#[laravel::test(app = create_queued)]
+async fn a_run_past_the_handler_tries_is_failed(app: Application) -> laravel::Result<()> {
+    let _queue = queue::fake();
+    let events = laravel::event::fake();
+    let (endpoint, _) = common::inbound(None).await?;
+    send(&app, SignedWebhookRequest::new(&endpoint))
+        .await?
+        .assert_status(202);
+    let delivery = only().await?;
+    // Releases (another worker in progress) used the two tries up: the third never runs.
+    app.job(ProcessInboundDelivery {
+        delivery_id: delivery.id,
+        run: 1,
+        replay: false,
+    })
+    .attempt(3)
+    .await
+    .assert_failed();
+    let delivery = only().await?;
+    assert_eq!(delivery.status, InboundStatus::Failed);
+    assert_eq!(delivery.last_error_code.as_deref(), Some("handler_failed"));
+    events.assert_dispatched_where::<WebhookProcessingFailed>(|event| event.error_code == "handler_failed");
+    Ok(())
+}

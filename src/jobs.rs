@@ -19,6 +19,11 @@ use crate::support::idempotent::{self, Ran};
 #[error("The webhook handler timed out.")]
 pub struct HandlerTimedOut;
 
+/// A run that used up `WEBHOOKS_INBOUND_HANDLER_TRIES` (releases count, as in a PHP queue).
+#[derive(Debug, Clone, Copy, thiserror::Error)]
+#[error("The webhook handler ran out of tries.")]
+pub struct MaxAttemptsExceeded;
+
 /// Runs an inbound delivery's handler: at most once per delivery and run (a double dispatch, a
 /// sender retry or the sweep re-queuing it all meet sentinel's idempotency). A replay opens the
 /// next run.
@@ -38,7 +43,16 @@ impl ProcessInboundDelivery {
         let config = WebhooksConfig::current();
         let number = i64::from(attempt.number());
         // A sync queue never retries: its first failure is the last.
-        let last = attempt.connection() == "sync" || number >= config.handler_tries.get();
+        let tries = config.handler_tries.get();
+        let last = attempt.connection() == "sync" || number >= tries;
+        // The job type's `tries` is fixed; the configured tries are enforced here, as the PHP
+        // twin's `$tries`: releases count, and the `failed` hook records the delivery.
+        if number > tries {
+            let error = laravel::Error::from(MaxAttemptsExceeded);
+            Process::fail(self.delivery_id, Some(&error), "handler_failed", Some(self.run)).await?;
+            attempt.fail(error);
+            return Ok(());
+        }
         let timeout = config.handler_timeout.get();
         let key = format!("webhooks:in:{}:run:{}", self.delivery_id, self.run);
         let failed: Mutex<Option<laravel::Error>> = Mutex::new(None);
@@ -62,13 +76,32 @@ impl ProcessInboundDelivery {
             *failed.lock().unwrap_or_else(PoisonError::into_inner) = Some(error);
             Ok(false)
         })
-        .await?;
+        .await;
+        let ran = match ran {
+            Ok(ran) => ran,
+            // A store or database error around the handler, on the last try: failed for good.
+            Err(error) if last => {
+                let error = laravel::Error::from(error);
+                Process::fail(self.delivery_id, Some(&error), "handler_failed", Some(self.run)).await?;
+                attempt.fail(error);
+                return Ok(());
+            }
+            Err(error) => return Err(error.into()),
+        };
         if let Ran::InProgress(seconds) = ran {
             attempt.release(i64::try_from(seconds).unwrap_or(10).seconds());
         }
         if let Some(error) = failed.lock().unwrap_or_else(PoisonError::into_inner).take() {
             attempt.fail(error);
         }
+        Ok(())
+    }
+
+    /// Failed for good by the worker itself (a timeout, a panic): the run is recorded
+    /// `handler_failed` and `WebhookProcessingFailed` fires. A run already failed above, processed,
+    /// or replayed since is left alone, so the event fires once.
+    async fn failed(self, error: &laravel::Error) -> laravel::Result<()> {
+        Process::fail(self.delivery_id, Some(error), "handler_failed", Some(self.run)).await?;
         Ok(())
     }
 }
