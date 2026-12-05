@@ -93,7 +93,7 @@ impl PayloadSanitizer for KeyRedactingSanitizer {
 
 /// Runs the bound sanitizer (the default one when none is bound).
 pub(crate) async fn sanitize(payload: Value, context: &SanitizeContext) -> Result<Value, WebhooksError> {
-    let result = match laravel::resolve::<dyn PayloadSanitizer>().await {
+    let result = match package_toolkit_for_rust_laravel::app::resolve::<dyn PayloadSanitizer>().await {
         Ok(sanitizer) => sanitizer.sanitize(payload, context).await,
         Err(_) => KeyRedactingSanitizer.sanitize(payload, context).await,
     };

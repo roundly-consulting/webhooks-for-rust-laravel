@@ -15,10 +15,11 @@ pub(crate) struct Backoff {
 impl Backoff {
     /// With the container's randomizer, else the CSPRNG.
     pub(crate) async fn resolve() -> Self {
-        let randomizer: Arc<dyn Randomizer> = match laravel::resolve::<dyn Randomizer>().await {
-            Ok(bound) => bound.into(),
-            Err(_) => Arc::new(RandomRandomizer),
-        };
+        let randomizer: Arc<dyn Randomizer> =
+            match package_toolkit_for_rust_laravel::app::resolve::<dyn Randomizer>().await {
+                Ok(bound) => bound.into(),
+                Err(_) => Arc::new(RandomRandomizer),
+            };
         Self { randomizer }
     }
 

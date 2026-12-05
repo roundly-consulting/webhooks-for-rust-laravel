@@ -51,3 +51,15 @@ fn an_invalid_setting_stops_the_boot() {
         assert!(!boots(true, true, true, &[(key, value)]), "{key}={value} booted");
     }
 }
+
+#[tokio::test]
+async fn the_helper_errors_outside_an_application() {
+    match webhooks_for_rust_laravel::webhooks().await {
+        Err(error) => assert!(
+            error
+                .downcast_ref::<package_toolkit_for_rust_laravel::app::NoApplication>()
+                .is_some()
+        ),
+        Ok(_) => panic!("resolved outside an application"),
+    }
+}

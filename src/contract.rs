@@ -172,7 +172,8 @@ impl dyn WebhooksApi {
 ///
 /// # Errors
 ///
-/// Outside an application, or before the provider registered it.
+/// [`NoApplication`](package_toolkit_for_rust_laravel::app::NoApplication) outside a running
+/// application, or the container's error before the provider registered it.
 pub async fn webhooks() -> laravel::Result<Inject<dyn WebhooksApi>> {
-    laravel::resolve::<dyn WebhooksApi>().await
+    package_toolkit_for_rust_laravel::app::resolve::<dyn WebhooksApi>().await
 }
