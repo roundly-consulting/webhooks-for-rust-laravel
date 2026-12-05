@@ -3,6 +3,7 @@
 pub(crate) mod backoff;
 pub(crate) mod body;
 pub(crate) mod clock;
+pub(crate) mod committed;
 pub(crate) mod event_types;
 pub(crate) mod headers;
 pub(crate) mod idempotent;

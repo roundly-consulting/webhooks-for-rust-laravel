@@ -26,3 +26,11 @@ All notable changes to `webhooks-for-rust-laravel` are documented in this file. 
   `Content-Type` header could pin a worker before the signature check.
 - Inbound: malformed numbers (`[1-2]`, `[0123]`) are refused as invalid JSON instead of being
   stored as strings.
+- Outbound: a stored body that no longer decrypts (or was pruned after the claim) is never sent as
+  a signed empty body; the attempt is recorded `unexpected`.
+- Outbound: an endpoint whose encrypted columns no longer decrypt records an `unexpected` attempt
+  instead of looping through the sweep forever.
+- Outbound: an attempt and the delivery's next state are written in one transaction, so a failed
+  write can no longer leave a row `sending` with no claim that nothing recovers.
+- Outbound: a host listener failing after a send committed is reported and the stored delivery
+  returned, so a caller retrying without an id never queues a second delivery.

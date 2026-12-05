@@ -6,7 +6,7 @@ use crate::config::WebhooksConfig;
 use crate::enums::OutboundStatus;
 use crate::error::WebhooksError;
 use crate::models::{OutboundDelivery, OutboundEndpoint};
-use crate::support::{clock, event_types, json, keys, queues, stored};
+use crate::support::{clock, committed, event_types, json, keys, queues, stored};
 
 /// Validates a send and builds its body: the endpoint must be enabled, live and subscribed.
 pub(crate) fn body(
@@ -81,8 +81,10 @@ pub(crate) async fn store(
     let bytes = i64::try_from(body.len()).unwrap_or(i64::MAX);
     let max_attempts = config.max_attempts.get();
     // A savepoint: a racing idempotent twin must not abort the caller's transaction (Postgres).
-    let created = laravel::db::transaction(async move |_| {
-        laravel::model::create!(OutboundDelivery {
+    // A host listener failing after the commit leaves the delivery stored and sent: it is
+    // reported and the delivery returned, so a caller retrying without an id never queues a twin.
+    let created = committed::transaction(async move || {
+        Ok(laravel::model::create!(OutboundDelivery {
             public_id: id,
             endpoint_id: endpoint_id,
             event_type: event_type,
@@ -94,10 +96,9 @@ pub(crate) async fn store(
             series: 1_i64,
             max_attempts: max_attempts,
         })
-        .await
+        .await?)
     })
-    .await
-    .map_err(WebhooksError::lift);
+    .await;
     let mut delivery = match created {
         Ok(delivery) => delivery,
         Err(error) if error.is_unique_violation() => {

@@ -19,7 +19,7 @@ use crate::events::{DeliveryFailed, DeliverySucceeded, fire};
 use crate::models::{OutboundAttempt, OutboundDelivery, OutboundEndpoint};
 use crate::schemes::{DefaultScheme, EndpointSecrets, OutgoingWebhook, Rfc9421Scheme, schemes};
 use crate::support::backoff::Backoff;
-use crate::support::{body, clock, headers, policy};
+use crate::support::{body, clock, committed, headers, policy};
 
 /// Seconds a claim outlives the request's own time budget.
 const CLAIM_SLACK: i64 = 30;
@@ -129,10 +129,31 @@ impl AttemptDelivery {
         let Some(mut delivery) = Self::claim(delivery_id, token, &config).await? else {
             return Ok(Delivered::Done);
         };
-        let endpoint = OutboundEndpoint::not_trashed()
+        let endpoint = match OutboundEndpoint::not_trashed()
             .filter(OutboundEndpoint::id.eq(delivery.endpoint_id))
             .first()
-            .await?;
+            .await
+        {
+            Ok(endpoint) => endpoint,
+            Err(error) => {
+                // A row whose encrypted columns no longer decrypt (a rotated APP_KEY, a corrupt
+                // value): still an attempt, recorded `unexpected` and retried until
+                // `max_attempts` ends it, as the PHP twin's lazy cast does. Left unrecorded, the
+                // claimed row would loop through the sweep forever.
+                laravel::report(error);
+                let outcome = Outcome::failure(
+                    AttemptError::Unexpected,
+                    "DecryptException".to_owned(),
+                    false,
+                    Instant::now(),
+                );
+                if Self::still_owned(delivery.id, token).await? {
+                    self.record(&mut delivery, None, clock::now(), outcome, &config)
+                        .await?;
+                }
+                return Ok(Delivered::Done);
+            }
+        };
         let Some(mut endpoint) = endpoint.filter(|endpoint| endpoint.enabled) else {
             update!(delivery {
                 status: OutboundStatus::Cancelled,
@@ -187,7 +208,7 @@ impl AttemptDelivery {
         if !Self::still_owned(delivery.id, token).await? {
             return Ok(Delivered::Done);
         }
-        self.record(&mut delivery, &mut endpoint, started, outcome, &config)
+        self.record(&mut delivery, Some(&mut endpoint), started, outcome, &config)
             .await?;
         Ok(Delivered::Done)
     }
@@ -286,6 +307,18 @@ impl AttemptDelivery {
         Ok(Answer { retry_after, ..answer })
     }
 
+    /// The stored body. Never `""` signed in its place: a body that no longer decrypts (or was
+    /// pruned meanwhile) is an unexpected failure, and nothing is sent.
+    fn body(delivery: &OutboundDelivery) -> Result<String, Failed> {
+        delivery.sent_body().ok_or_else(|| {
+            if delivery.body.is_some() {
+                Failed::unexpected("DecryptException", WebhooksError::EncryptionUnavailable)
+            } else {
+                Failed::unexpected("PayloadPrunedException", WebhooksError::PayloadPruned)
+            }
+        })
+    }
+
     /// The request itself: signed, sent through the SSRF guard (redirects followed hop by hop,
     /// each one vetted and signed again) or, with the guard off, straight and never redirected.
     async fn transfer(
@@ -294,7 +327,7 @@ impl AttemptDelivery {
         endpoint: &OutboundEndpoint,
         config: &WebhooksConfig,
     ) -> Result<(Answer, http::HeaderMap), Failed> {
-        let body = delivery.sent_body().unwrap_or_default();
+        let body = Self::body(delivery)?;
         let message = OutgoingWebhook {
             id: delivery.webhook_id(),
             timestamp: clock::now(),
@@ -525,110 +558,138 @@ impl AttemptDelivery {
         Outcome::failure(kind, kind.as_str().to_owned(), false, clock)
     }
 
+    /// Records the attempt and the delivery's next state in one transaction: a failure between
+    /// the two writes leaves neither, so the claim expires and the sweep recovers the row
+    /// (`worker_lost`) under a free attempt number.
     async fn record(
         &self,
         delivery: &mut OutboundDelivery,
-        endpoint: &mut OutboundEndpoint,
+        endpoint: Option<&mut OutboundEndpoint>,
         started: Timestamp,
         outcome: Outcome,
         config: &WebhooksConfig,
     ) -> Result<(), WebhooksError> {
         let number = delivery.attempts + 1;
-        let mut attempt = create!(OutboundAttempt {
-            delivery_id: delivery.id,
-            series: delivery.series,
-            number: number,
-            manual: delivery.series > 1,
-            started_at: started,
-            duration_ms: Some(outcome.duration_ms),
-            response_status: outcome.status,
-            response_body: outcome.response_body.clone(),
-            response_truncated: outcome.truncated,
-            retry_after_seconds: outcome.retry_after,
-            remote_address: outcome.remote_address.clone(),
-            error_code: outcome.error,
-            error_message: outcome.error_message.clone(),
-        })
-        .await?;
-        update!(delivery {
-            attempts: number,
-            last_attempt_at: Some(started),
-            last_response_status: outcome.status,
-            last_duration_ms: Some(outcome.duration_ms),
-            last_error_code: outcome.error,
-            last_error_message: outcome.error_message.clone(),
-            claimed_until: None::<Timestamp>,
-        })
-        .await?;
-
-        if outcome.succeeded() {
-            let now = clock::now();
-            update!(delivery {
-                status: OutboundStatus::Succeeded,
-                succeeded_at: Some(now),
-                next_attempt_at: None::<Timestamp>,
+        let gone = outcome.status == Some(410) && config.disable_on_gone && endpoint.is_some();
+        let next = if outcome.succeeded() || gone || outcome.terminal || number >= delivery.max_attempts {
+            None
+        } else {
+            let delay = Backoff::resolve().await.delay(config, number, outcome.retry_after);
+            Some((delay, clock::plus(clock::now(), delay)))
+        };
+        let now = clock::now();
+        let status = if outcome.succeeded() {
+            OutboundStatus::Succeeded
+        } else if next.is_some() {
+            OutboundStatus::Retrying
+        } else {
+            OutboundStatus::Failed
+        };
+        let succeeded_at = if status == OutboundStatus::Succeeded {
+            Some(now)
+        } else {
+            delivery.succeeded_at
+        };
+        let failed_at = if status == OutboundStatus::Failed {
+            Some(now)
+        } else {
+            delivery.failed_at
+        };
+        let mut written = delivery.clone();
+        let error = outcome.error;
+        let message = outcome.error_message.clone();
+        let (attempt, written) = committed::transaction(async move || {
+            let attempt = create!(OutboundAttempt {
+                delivery_id: written.id,
+                series: written.series,
+                number: number,
+                manual: written.series > 1,
+                started_at: started,
+                duration_ms: Some(outcome.duration_ms),
+                response_status: outcome.status,
+                response_body: outcome.response_body,
+                response_truncated: outcome.truncated,
+                retry_after_seconds: outcome.retry_after,
+                remote_address: outcome.remote_address,
+                error_code: outcome.error,
+                error_message: outcome.error_message,
+                next_attempt_at: next.map(|(_, at)| at),
+            })
+            .await?;
+            update!(written {
+                attempts: number,
+                last_attempt_at: Some(started),
+                last_response_status: outcome.status,
+                last_duration_ms: Some(outcome.duration_ms),
+                last_error_code: outcome.error,
+                last_error_message: message,
+                claimed_until: None::<Timestamp>,
+                status: status,
+                succeeded_at: succeeded_at,
+                failed_at: failed_at,
+                next_attempt_at: next.map(|(_, at)| at),
                 dispatch_token: None::<String>,
             })
             .await?;
-            update!(OutboundEndpoint::query().filter(OutboundEndpoint::id.eq(endpoint.id)) {
-                consecutive_failures: 0_i64,
-                last_success_at: Some(now),
-            })
-            .await?;
-            fire(DeliverySucceeded {
-                delivery: delivery.clone(),
-                attempt,
-            })
-            .await;
-            return Ok(());
-        }
-        if outcome.status == Some(410) && config.disable_on_gone {
-            Self::fail(delivery, attempt).await?;
-            DisableOutboundEndpoint
-                .execute(endpoint, DisableReason::Gone, None)
-                .await?;
-            return Ok(());
-        }
-        if outcome.terminal || number >= delivery.max_attempts {
-            Self::fail(delivery, attempt).await?;
-            // A fault on this side of the wire (no way to sign, an unexpected failure) says
-            // nothing about the receiver's endpoint.
-            if !matches!(outcome.error, Some(AttemptError::Unexpected | AttemptError::Signing)) {
-                RecordEndpointFailure.execute(endpoint).await?;
+            Ok((attempt, written))
+        })
+        .await?;
+        *delivery = written;
+        Self::announce(delivery, endpoint, attempt, (gone, error, next, now)).await
+    }
+
+    /// What follows a recorded attempt: the endpoint's health, the events, the retry.
+    async fn announce(
+        delivery: &mut OutboundDelivery,
+        endpoint: Option<&mut OutboundEndpoint>,
+        attempt: OutboundAttempt,
+        (gone, error, next, now): (bool, Option<AttemptError>, Option<(i64, Timestamp)>, Timestamp),
+    ) -> Result<(), WebhooksError> {
+        match (delivery.status, endpoint) {
+            (OutboundStatus::Succeeded, endpoint) => {
+                if let Some(endpoint) = endpoint {
+                    update!(OutboundEndpoint::query().filter(OutboundEndpoint::id.eq(endpoint.id)) {
+                        consecutive_failures: 0_i64,
+                        last_success_at: Some(now),
+                    })
+                    .await?;
+                }
+                fire(DeliverySucceeded {
+                    delivery: delivery.clone(),
+                    attempt,
+                })
+                .await;
             }
-            return Ok(());
+            (OutboundStatus::Failed, endpoint) => {
+                Self::failed(delivery, attempt).await;
+                if let Some(endpoint) = endpoint {
+                    if gone {
+                        DisableOutboundEndpoint
+                            .execute(endpoint, DisableReason::Gone, None)
+                            .await?;
+                    } else if !matches!(error, Some(AttemptError::Unexpected | AttemptError::Signing)) {
+                        // A fault on this side of the wire (no way to sign, an unexpected
+                        // failure) says nothing about the receiver's endpoint.
+                        RecordEndpointFailure.execute(endpoint).await?;
+                    }
+                }
+            }
+            (_, _) => {
+                let (delay, at) = next.unwrap_or((0, now));
+                fire(DeliveryFailed {
+                    delivery: delivery.clone(),
+                    attempt,
+                    r#final: false,
+                    next_attempt_at: Some(at),
+                })
+                .await;
+                ScheduleRetry.execute(delivery, delay).await?;
+            }
         }
-        let delay = Backoff::resolve().await.delay(config, number, outcome.retry_after);
-        let next = clock::plus(clock::now(), delay);
-        update!(attempt {
-            next_attempt_at: Some(next)
-        })
-        .await?;
-        update!(delivery {
-            status: OutboundStatus::Retrying,
-            next_attempt_at: Some(next),
-            dispatch_token: None::<String>,
-        })
-        .await?;
-        fire(DeliveryFailed {
-            delivery: delivery.clone(),
-            attempt,
-            r#final: false,
-            next_attempt_at: Some(next),
-        })
-        .await;
-        ScheduleRetry.execute(delivery, delay).await?;
         Ok(())
     }
 
-    async fn fail(delivery: &mut OutboundDelivery, attempt: OutboundAttempt) -> Result<(), WebhooksError> {
-        update!(delivery {
-            status: OutboundStatus::Failed,
-            failed_at: Some(clock::now()),
-            next_attempt_at: None::<Timestamp>,
-            dispatch_token: None::<String>,
-        })
-        .await?;
+    async fn failed(delivery: &OutboundDelivery, attempt: OutboundAttempt) {
         fire(DeliveryFailed {
             delivery: delivery.clone(),
             attempt,
@@ -636,7 +697,6 @@ impl AttemptDelivery {
             next_attempt_at: None,
         })
         .await;
-        Ok(())
     }
 
     /// A throttled attempt: back to waiting, no attempt used. Kept token: the released job claims

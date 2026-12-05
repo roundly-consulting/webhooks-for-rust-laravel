@@ -4636,6 +4636,10 @@ name = "auth-for-rust-laravel"
 version = "0.1.0"
 
 [[patch.unused]]
+name = "campaigns-for-rust-laravel"
+version = "0.1.0"
+
+[[patch.unused]]
 name = "certificates-for-rust-laravel"
 version = "0.1.0"
 
@@ -4657,6 +4661,10 @@ version = "0.1.0"
 
 [[patch.unused]]
 name = "credits-for-rust-laravel"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "events-for-rust-laravel"
 version = "0.1.0"
 
 [[patch.unused]]
@@ -4772,11 +4780,19 @@ name = "reviews-for-rust-laravel"
 version = "0.1.0"
 
 [[patch.unused]]
+name = "shops-for-rust-laravel"
+version = "0.1.0"
+
+[[patch.unused]]
 name = "sluggable-for-rust-laravel"
 version = "0.1.0"
 
 [[patch.unused]]
 name = "tags-for-rust-laravel"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "teams-for-rust-laravel"
 version = "0.1.0"
 
 [[patch.unused]]
@@ -4793,4 +4809,8 @@ version = "0.1.0"
 
 [[patch.unused]]
 name = "two-factor-for-rust-laravel"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "workflows-for-rust-laravel"
 version = "0.1.0"
