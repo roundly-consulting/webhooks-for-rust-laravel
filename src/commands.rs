@@ -169,7 +169,9 @@ pub async fn rotate_secret(
     }
     let until: Option<Timestamp> = grace
         .as_deref()
-        .and_then(|grace| grace.parse::<i64>().ok())
+        // Digits only (checked above): past i64 saturates, as PHP's `(int)` cast does, and the
+        // rotation refuses it as too long; never the default grace.
+        .map(|grace| grace.parse::<i64>().unwrap_or(i64::MAX))
         .map(|grace| clock::plus(clock::now(), grace));
     let api = webhooks().await?;
     let id = endpoint_id(&endpoint).unwrap_or(0);

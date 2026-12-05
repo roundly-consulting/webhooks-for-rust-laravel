@@ -41,3 +41,5 @@ All notable changes to `webhooks-for-rust-laravel` are documented in this file. 
 - Inbound jobs: `WEBHOOKS_INBOUND_HANDLER_TRIES` bounds every try (releases count, as in PHP), an
   error around the handler on the last try fails the delivery, and a `failed` hook records
   `handler_failed` when the worker fails the job itself. New `MaxAttemptsExceeded` error.
+- `webhooks:rotate-secret --grace` past `i64` saturates and is refused as too long, as in PHP,
+  instead of rotating with the default grace.

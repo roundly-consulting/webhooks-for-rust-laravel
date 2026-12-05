@@ -67,6 +67,24 @@ async fn rotates_a_secret_and_prints_it_once(app: Application) -> laravel::Resul
     ))
     .await
     .assert_exit_code(1);
+    // Past i64: saturated and refused as too long (as PHP's `(int)` cast), never the default.
+    let before = InboundEndpoint::query()
+        .filter(InboundEndpoint::id.eq(inbound.id))
+        .first()
+        .await?
+        .unwrap();
+    app.command(&format!(
+        "webhooks:rotate-secret inbound {} --grace=99999999999999999999",
+        inbound.id
+    ))
+    .await
+    .assert_exit_code(1);
+    let after = InboundEndpoint::query()
+        .filter(InboundEndpoint::id.eq(inbound.id))
+        .first()
+        .await?
+        .unwrap();
+    assert_eq!(after.active_secrets(), before.active_secrets());
     Ok(())
 }
 
