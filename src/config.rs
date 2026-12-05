@@ -250,7 +250,8 @@ pub struct WebhooksConfig {
     /// Days a finished delivery keeps its payload (`WEBHOOKS_PAYLOAD_RETENTION_DAYS`).
     #[env("WEBHOOKS_PAYLOAD_RETENTION_DAYS", default = "30")]
     pub retention_days: Ranged<1, 36_500>,
-    /// Days a finished delivery is kept at all; blank = forever (`WEBHOOKS_DELIVERY_RETENTION_DAYS`).
+    /// Days a finished delivery is kept at all (`WEBHOOKS_DELIVERY_RETENTION_DAYS`); `forever` (or
+    /// blank in code config) keeps them. A blank or `null` environment value reads as unset (90).
     #[env("WEBHOOKS_DELIVERY_RETENTION_DAYS", default = "90")]
     pub delivery_retention_days: String,
 
@@ -263,6 +264,11 @@ pub struct WebhooksConfig {
     /// How often prune runs (`WEBHOOKS_SCHEDULE_PRUNE`).
     #[env("WEBHOOKS_SCHEDULE_PRUNE", default = "daily")]
     pub prune_frequency: String,
+}
+
+/// A retention in days; `None` for forever (blank or `forever`).
+fn retention_days(value: &str) -> Option<String> {
+    blank(value).filter(|days| !days.eq_ignore_ascii_case("forever"))
 }
 
 fn blank(value: &str) -> Option<String> {
@@ -439,7 +445,7 @@ impl WebhooksConfig {
     /// Days a finished delivery is kept, `None` for forever.
     #[must_use]
     pub fn delivery_retention(&self) -> Option<i64> {
-        blank(&self.delivery_retention_days).and_then(|days| days.parse::<i64>().ok())
+        retention_days(&self.delivery_retention_days).and_then(|days| days.parse::<i64>().ok())
     }
 
     /// The inbound limit an endpoint without its own gets.
@@ -533,13 +539,13 @@ impl WebhooksConfig {
                 ));
             }
         }
-        if let Some(days) = blank(&self.delivery_retention_days)
+        if let Some(days) = retention_days(&self.delivery_retention_days)
             && !days.parse::<i64>().is_ok_and(|days| (1..=36_500).contains(&days))
         {
             return Err(ConfigError::invalid(
                 "WEBHOOKS_DELIVERY_RETENTION_DAYS",
                 days,
-                "1–36500 days, or blank",
+                "1–36500 days, or forever",
             ));
         }
         Ok(())
@@ -617,6 +623,16 @@ mod tests {
         config.delivery_retention_days = String::new();
         assert_eq!(config.delivery_retention(), None);
         assert!(config.validate().is_ok());
+    }
+
+    #[test]
+    fn forever_keeps_deliveries_from_the_environment() {
+        // The environment can't say blank or null (both read as unset): `forever` says it.
+        for value in ["forever", " Forever "] {
+            let config = with(&[("WEBHOOKS_DELIVERY_RETENTION_DAYS", value)]);
+            assert_eq!(config.delivery_retention(), None, "{value}");
+            assert!(config.validate().is_ok(), "{value}");
+        }
     }
 
     #[test]

@@ -49,6 +49,8 @@ All notable changes to `webhooks-for-rust-laravel` are documented in this file. 
   past it is honoured and a larger body gets the pipeline's problem answer. The `mount` example
   uses `routing.routes` (the `web` group's CSRF check refuses every sender) and names
   `WEBHOOKS_INBOUND_URL`.
+- `WEBHOOKS_DELIVERY_RETENTION_DAYS=forever` keeps delivery rows forever (PHP's `null`); a blank
+  environment value reads as unset, so it can't say it.
 
 ### Removed
 
