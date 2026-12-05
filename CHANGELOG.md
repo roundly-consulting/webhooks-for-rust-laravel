@@ -45,3 +45,11 @@ All notable changes to `webhooks-for-rust-laravel` are documented in this file. 
   instead of rotating with the default grace.
 - The default scheme answers `stale_timestamp` for a timestamp past year 9999, as PHP does, not
   `invalid_timestamp`.
+- The mounted inbound route lifts the framework's 2 MB body limit, so an endpoint limit raised
+  past it is honoured and a larger body gets the pipeline's problem answer. The `mount` example
+  uses `routing.routes` (the `web` group's CSRF check refuses every sender) and names
+  `WEBHOOKS_INBOUND_URL`.
+
+### Removed
+
+- `http::ROUTE`: Laravel Rust names no routes, so nothing used it.

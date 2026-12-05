@@ -481,3 +481,32 @@ async fn verify_checks_the_signature_only(app: Application) -> laravel::Result<(
     let _ = &app;
     Ok(())
 }
+
+fn create_large() -> Application {
+    common::configure_with(&[("WEBHOOKS_INBOUND_MAX_PAYLOAD_BYTES_CEILING", "4194304")]).create()
+}
+
+#[laravel::test(app = create_large)]
+async fn a_limit_raised_past_the_framework_default_is_honoured(app: Application) -> laravel::Result<()> {
+    let _queue = queue::fake();
+    let endpoint = webhooks()
+        .await?
+        .inbound()
+        .create(CreateInboundEndpoint::new().options(InboundEndpointOptions {
+            max_payload_bytes: Some(4_194_304),
+            ..InboundEndpointOptions::default()
+        }))
+        .await?
+        .endpoint;
+    // 3 MB: over the framework's 2 MB default, under the endpoint's 4 MB.
+    let large = format!(r#"{{"pad":"{}"}}"#, "x".repeat(3 * 1024 * 1024));
+    send(&app, SignedWebhookRequest::new(&endpoint).body(large))
+        .await?
+        .assert_status(202);
+    // Past the endpoint's limit: the pipeline's own problem answer.
+    let huge = format!(r#"{{"pad":"{}"}}"#, "x".repeat(5 * 1024 * 1024));
+    let response = send(&app, SignedWebhookRequest::new(&endpoint).body(huge)).await?;
+    response.assert_status(413);
+    response.assert_json_path("code", RejectionReason::PayloadTooLarge.public_code());
+    Ok(())
+}

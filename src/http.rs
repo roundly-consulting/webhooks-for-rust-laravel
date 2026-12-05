@@ -1,6 +1,7 @@
 //! The inbound route, its responses and the endpoint URLs.
 
 use laravel::context::Context;
+use laravel::http::middleware::LimitBody;
 use laravel::http::{Request, Response};
 use laravel::routing::{Params, Router};
 use serde_json::json;
@@ -8,16 +9,16 @@ use serde_json::json;
 use crate::config::WebhooksConfig;
 use crate::contract::webhooks;
 
-/// The inbound route's name, as the PHP twin names it.
-pub const ROUTE: &str = "webhooks.inbound";
-
-/// Mounts `POST {prefix}/{key}` on `route`. The provider mounts it (`WEBHOOKS_ROUTE_ENABLED`);
+/// Mounts `POST {prefix}/{key}` on `route`. The provider mounts it (`WEBHOOKS_INBOUND_ROUTE`);
 /// with the route off, a host mounts it itself, inside its own group to add middleware or a
-/// domain.
+/// domain. Never inside the `web` group: its session and CSRF check refuse every sender (419).
+///
+/// The route reads its body without the framework's 2 MB limit: the pipeline reads at most the
+/// endpoint's own limit and answers a larger body with its problem JSON (and `WebhookRejected`).
 ///
 /// ```no_run
 /// laravel::Application::configure().with_routing(|routing, _| {
-///     routing.web(|route| webhooks_for_rust_laravel::http::mount(route, "hooks"));
+///     routing.routes(|route| webhooks_for_rust_laravel::http::mount(route, "hooks"));
 /// });
 /// ```
 pub fn mount(route: &mut Router, prefix: &str) {
@@ -27,7 +28,7 @@ pub fn mount(route: &mut Router, prefix: &str) {
     } else {
         format!("/{prefix}/{{key}}")
     };
-    route.post(&path, receive);
+    route.post(&path, receive).middleware(LimitBody::none());
 }
 
 /// The inbound handler: the whole pipeline, then one of its responses.
@@ -48,7 +49,7 @@ pub async fn receive(
         .await?)
 }
 
-/// The public URL of an inbound endpoint: `WEBHOOKS_ROUTE_URL` + `/{key}`, else the
+/// The public URL of an inbound endpoint: `WEBHOOKS_INBOUND_URL` + `/{key}`, else the
 /// application's URL + `{prefix}/{key}` (outside an application: the path alone).
 pub(crate) fn inbound_url(key: &str) -> String {
     let config = WebhooksConfig::current();
