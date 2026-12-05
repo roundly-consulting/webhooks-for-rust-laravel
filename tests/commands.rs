@@ -27,7 +27,9 @@ async fn install_lists_the_next_steps(app: Application) -> laravel::Result<()> {
     app.command("webhooks:install")
         .await
         .assert_successful()
-        .assert_error_output_contains("Webhooks installed.");
+        .assert_error_output_contains("Webhooks installed.")
+        .assert_output_contains("Run `laravel migrate`.")
+        .assert_output_missing("php artisan");
     Ok(())
 }
 

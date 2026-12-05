@@ -156,21 +156,16 @@ fn errors_read_as_the_php_messages() {
             "unknown_handler_long",
             WebhooksError::UnknownHandler { alias: long('h') },
         ),
-        (
-            "not_a_handler",
-            WebhooksError::NotAHandler {
-                alias: "billing".into(),
-            },
-        ),
         ("unknown_scheme", WebhooksError::UnknownScheme { name: "github".into() }),
         ("unknown_scheme_long", WebhooksError::UnknownScheme { name: long('s') }),
-        ("not_a_scheme", WebhooksError::NotAScheme { name: "github".into() }),
         (
             "signature_rejected",
             WebhooksError::rejected(RejectionReason::StaleTimestamp),
         ),
     ];
-    assert_eq!(cases.len(), fixture.as_object().unwrap().len());
+    // PHP's `notAHandler` / `notAScheme` refuse a configured class of the wrong type; Rust's
+    // registries take typed values, so those two can't happen.
+    assert_eq!(cases.len() + 2, fixture.as_object().unwrap().len());
     for (key, error) in cases {
         assert_eq!(error.to_string(), fixture[key].as_str().unwrap(), "{key}");
     }

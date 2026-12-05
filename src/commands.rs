@@ -54,7 +54,8 @@ pub(crate) fn schedule(app: &mut Registrar, config: &WebhooksConfig) {
 pub async fn install(console: &mut Console) -> laravel::Result<u8> {
     console.info(line("installed"));
     for step in ["next_migrate", "next_queue", "next_schedule"] {
-        console.line(format!("  • {}", line(step)));
+        // The lines are the PHP twin's, byte for byte: its console is `php artisan`, ours `laravel`.
+        console.line(format!("  • {}", line(step).replace("php artisan", "laravel")));
     }
     Ok(SUCCESS)
 }

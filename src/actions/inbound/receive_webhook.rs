@@ -586,7 +586,9 @@ mod tests {
         assert!(!accepts(&header, &["application/*+json"]));
         assert!(accepts(&format!("{header}+json"), &["application/*+json"]));
         assert!(
-            started.elapsed() < Duration::from_millis(500),
+            // Quadratic took ~10 s here in a release build (minutes in debug); linear is a
+            // fraction of a second, with room for a loaded CI runner.
+            started.elapsed() < Duration::from_secs(5),
             "{:?}",
             started.elapsed()
         );

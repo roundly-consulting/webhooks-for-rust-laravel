@@ -51,7 +51,9 @@ All notable changes to `webhooks-for-rust-laravel` are documented in this file. 
   `WEBHOOKS_INBOUND_URL`.
 - `WEBHOOKS_DELIVERY_RETENTION_DAYS=forever` keeps delivery rows forever (PHP's `null`); a blank
   environment value reads as unset, so it can't say it.
+- `webhooks:install` prints `laravel migrate`, not the PHP twin's `php artisan migrate`.
 
 ### Removed
 
 - `http::ROUTE`: Laravel Rust names no routes, so nothing used it.
+- `WebhooksError::NotAHandler` and `NotAScheme`: the registries take typed values, so neither could be returned.

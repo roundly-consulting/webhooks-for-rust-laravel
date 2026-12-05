@@ -139,24 +139,10 @@ pub enum WebhooksError {
         /// The alias.
         alias: String,
     },
-    /// An alias the registry refuses (`UnknownHandlerException::notAHandler`).
-    #[error("{}", line_with("not_a_handler", &[("alias", alias)]))]
-    #[status(422)]
-    NotAHandler {
-        /// The alias.
-        alias: String,
-    },
     /// No scheme under the name (`UnknownSchemeException::named`).
     #[error("{}", line_with("unknown_scheme", &[("name", &strim(name, 64))]))]
     #[status(422)]
     UnknownScheme {
-        /// The name.
-        name: String,
-    },
-    /// A name the registry refuses (`UnknownSchemeException::notAScheme`).
-    #[error("{}", line_with("not_a_scheme", &[("name", name)]))]
-    #[status(422)]
-    NotAScheme {
         /// The name.
         name: String,
     },
