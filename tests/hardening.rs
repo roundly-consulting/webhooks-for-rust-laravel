@@ -3,7 +3,8 @@
 mod common;
 
 use common::{Server, ok, status};
-use laravel::model::update;
+use laravel::event::Event;
+use laravel::model::{Created, update};
 use laravel::queue;
 use laravel::testing::prelude::*;
 use serde_json::json;
@@ -113,7 +114,9 @@ async fn a_failed_status_write_leaves_the_row_for_the_sweep(app: Application) ->
     assert!(stuck.claimed_until.is_some());
     assert!(attempts_of(delivery.id).await?.is_empty());
 
-    laravel::db::query!("DROP TRIGGER webhooks_fail_retrying").statement().await?;
+    laravel::db::query!("DROP TRIGGER webhooks_fail_retrying")
+        .statement()
+        .await?;
     app.travel(10.minutes());
     webhooks().await?.outbound().dispatch_due().await?;
     let recovered = reload(delivery.id).await?;
@@ -122,5 +125,28 @@ async fn a_failed_status_write_leaves_the_row_for_the_sweep(app: Application) ->
     let recorded = attempts_of(delivery.id).await?;
     assert_eq!(recorded.len(), 1);
     assert_eq!(recorded[0].error_code, Some(AttemptError::WorkerLost));
+    Ok(())
+}
+
+async fn host_listener_fails(_event: Event<Created<OutboundDelivery>>) -> laravel::Result<()> {
+    Err(laravel::Error::msg("host listener failed"))
+}
+
+fn failing_host_listener() -> Application {
+    common::configure()
+        .with_events(|events, _| {
+            events.listen(host_listener_fails);
+        })
+        .create()
+}
+
+#[laravel::test(app = failing_host_listener)]
+async fn a_host_listener_failing_after_the_commit_returns_the_stored_delivery(app: Application) -> laravel::Result<()> {
+    common::local_fake(&app);
+    let _queue = queue::fake();
+    let server = Server::start(vec![("/hook", ok("thanks"))]).await;
+    let (_, delivery) = queued(&server).await?;
+    assert_eq!(reload(delivery.id).await?.public_id, delivery.public_id);
+    assert_eq!(OutboundDelivery::query().count().await?, 1);
     Ok(())
 }
