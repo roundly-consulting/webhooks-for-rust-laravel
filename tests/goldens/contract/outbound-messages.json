@@ -1,0 +1,93 @@
+{
+    "now": "2026-11-08T12:00:00Z",
+    "event_type": "invoice.paid",
+    "bodies": [
+        {
+            "name": "a map",
+            "payload": "{\"invoice\":42,\"paid\":true,\"note\":null}",
+            "enveloped": "{\"type\":\"invoice.paid\",\"timestamp\":\"2026-11-08T12:00:00Z\",\"data\":{\"invoice\":42,\"paid\":true,\"note\":null}}",
+            "bare": "{\"type\":\"invoice.paid\",\"timestamp\":\"2026-11-08T12:00:00Z\",\"data\":{\"invoice\":42,\"paid\":true,\"note\":null}}"
+        },
+        {
+            "name": "unicode and slashes",
+            "payload": "{\"name\":\"Žluťoučký kůň\",\"url\":\"https://example.com/a/b?c=d&e=f\",\"emoji\":\"🙂\"}",
+            "enveloped": "{\"type\":\"invoice.paid\",\"timestamp\":\"2026-11-08T12:00:00Z\",\"data\":{\"name\":\"Žluťoučký kůň\",\"url\":\"https://example.com/a/b?c=d&e=f\",\"emoji\":\"🙂\"}}",
+            "bare": "{\"type\":\"invoice.paid\",\"timestamp\":\"2026-11-08T12:00:00Z\",\"data\":{\"name\":\"Žluťoučký kůň\",\"url\":\"https://example.com/a/b?c=d&e=f\",\"emoji\":\"🙂\"}}"
+        },
+        {
+            "name": "floats",
+            "payload": "{\"one\":1.0,\"tenth\":0.1,\"third\":0.3333333333333333,\"big\":1.5e+300,\"tiny\":1.0e-7,\"negative_zero\":-0.0,\"hundred\":100.0,\"millions\":12345678.5,\"e15\":1000000000000000.0,\"e16\":10000000000000000.0,\"e20\":1.0e+20,\"tenthousandth\":0.0001,\"small\":1.0e-5}",
+            "enveloped": "{\"type\":\"invoice.paid\",\"timestamp\":\"2026-11-08T12:00:00Z\",\"data\":{\"one\":1.0,\"tenth\":0.1,\"third\":0.3333333333333333,\"big\":1.5e+300,\"tiny\":1.0e-7,\"negative_zero\":-0.0,\"hundred\":100.0,\"millions\":12345678.5,\"e15\":1000000000000000.0,\"e16\":10000000000000000.0,\"e20\":1.0e+20,\"tenthousandth\":0.0001,\"small\":1.0e-5}}",
+            "bare": "{\"type\":\"invoice.paid\",\"timestamp\":\"2026-11-08T12:00:00Z\",\"data\":{\"one\":1.0,\"tenth\":0.1,\"third\":0.3333333333333333,\"big\":1.5e+300,\"tiny\":1.0e-7,\"negative_zero\":-0.0,\"hundred\":100.0,\"millions\":12345678.5,\"e15\":1000000000000000.0,\"e16\":10000000000000000.0,\"e20\":1.0e+20,\"tenthousandth\":0.0001,\"small\":1.0e-5}}"
+        },
+        {
+            "name": "integers",
+            "payload": "{\"max\":9223372036854775807,\"min\":-9223372036854775808,\"zero\":0,\"negative\":-42}",
+            "enveloped": "{\"type\":\"invoice.paid\",\"timestamp\":\"2026-11-08T12:00:00Z\",\"data\":{\"max\":9223372036854775807,\"min\":-9223372036854775808,\"zero\":0,\"negative\":-42}}",
+            "bare": "{\"type\":\"invoice.paid\",\"timestamp\":\"2026-11-08T12:00:00Z\",\"data\":{\"max\":9223372036854775807,\"min\":-9223372036854775808,\"zero\":0,\"negative\":-42}}"
+        },
+        {
+            "name": "escapes",
+            "payload": "{\"quote\":\"\\\"q\\\"\",\"backslash\":\"a\\\\b\",\"controls\":\"\\u0001\\t\\n\\r\\b\\f\\u001f\",\"line_separators\":\"a\\u2028b\\u2029c\",\"delete\":\"\",\"html\":\"<a href=\\\"x\\\">&amp;</a>'\"}",
+            "enveloped": "{\"type\":\"invoice.paid\",\"timestamp\":\"2026-11-08T12:00:00Z\",\"data\":{\"quote\":\"\\\"q\\\"\",\"backslash\":\"a\\\\b\",\"controls\":\"\\u0001\\t\\n\\r\\b\\f\\u001f\",\"line_separators\":\"a\\u2028b\\u2029c\",\"delete\":\"\",\"html\":\"<a href=\\\"x\\\">&amp;</a>'\"}}",
+            "bare": "{\"type\":\"invoice.paid\",\"timestamp\":\"2026-11-08T12:00:00Z\",\"data\":{\"quote\":\"\\\"q\\\"\",\"backslash\":\"a\\\\b\",\"controls\":\"\\u0001\\t\\n\\r\\b\\f\\u001f\",\"line_separators\":\"a\\u2028b\\u2029c\",\"delete\":\"\",\"html\":\"<a href=\\\"x\\\">&amp;</a>'\"}}"
+        },
+        {
+            "name": "nested",
+            "payload": "{\"order\":{\"id\":7,\"lines\":[{\"sku\":\"A\",\"qty\":2},{\"sku\":\"B\",\"qty\":1}],\"tags\":[]}}",
+            "enveloped": "{\"type\":\"invoice.paid\",\"timestamp\":\"2026-11-08T12:00:00Z\",\"data\":{\"order\":{\"id\":7,\"lines\":[{\"sku\":\"A\",\"qty\":2},{\"sku\":\"B\",\"qty\":1}],\"tags\":[]}}}",
+            "bare": "{\"type\":\"invoice.paid\",\"timestamp\":\"2026-11-08T12:00:00Z\",\"data\":{\"order\":{\"id\":7,\"lines\":[{\"sku\":\"A\",\"qty\":2},{\"sku\":\"B\",\"qty\":1}],\"tags\":[]}}}"
+        },
+        {
+            "name": "a list",
+            "payload": "[1,\"two\",3.5,false]",
+            "enveloped": "{\"type\":\"invoice.paid\",\"timestamp\":\"2026-11-08T12:00:00Z\",\"data\":[1,\"two\",3.5,false]}",
+            "bare": "{\"type\":\"invoice.paid\",\"timestamp\":\"2026-11-08T12:00:00Z\",\"data\":[1,\"two\",3.5,false]}"
+        },
+        {
+            "name": "empty",
+            "payload": "[]",
+            "enveloped": "{\"type\":\"invoice.paid\",\"timestamp\":\"2026-11-08T12:00:00Z\",\"data\":[]}",
+            "bare": "{\"type\":\"invoice.paid\",\"timestamp\":\"2026-11-08T12:00:00Z\",\"data\":[]}"
+        }
+    ],
+    "public_ids": [
+        {
+            "endpoint": 1,
+            "id": "evt_1",
+            "public_id": "6VTFPD33QR2G6ZMBEQGS638ZD3",
+            "webhook_id": "msg_6VTFPD33QR2G6ZMBEQGS638ZD3"
+        },
+        {
+            "endpoint": 1,
+            "id": "evt_2",
+            "public_id": "658E0GTHJCCQ1FT5SCE2T07F6M",
+            "webhook_id": "msg_658E0GTHJCCQ1FT5SCE2T07F6M"
+        },
+        {
+            "endpoint": 42,
+            "id": "evt_1",
+            "public_id": "2N90QG2Z900TGG4AYQBQ24E9SF",
+            "webhook_id": "msg_2N90QG2Z900TGG4AYQBQ24E9SF"
+        },
+        {
+            "endpoint": 42,
+            "id": "order-42:paid",
+            "public_id": "0RHCX43DJVXGX8PAJN7VAM2Z1J",
+            "webhook_id": "msg_0RHCX43DJVXGX8PAJN7VAM2Z1J"
+        },
+        {
+            "endpoint": 7,
+            "id": "Ünïcode id",
+            "public_id": "0KGS3D8QT5DCB5AC0KVW842FJ2",
+            "webhook_id": "msg_0KGS3D8QT5DCB5AC0KVW842FJ2"
+        },
+        {
+            "endpoint": 123456789,
+            "id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "public_id": "0T76B006ZPZ4VDKQSFX7PC9SXA",
+            "webhook_id": "msg_0T76B006ZPZ4VDKQSFX7PC9SXA"
+        }
+    ],
+    "ping": "{\"type\":\"webhook.ping\",\"timestamp\":\"2026-11-08T12:00:00Z\",\"data\":{\"ping\":true}}"
+}

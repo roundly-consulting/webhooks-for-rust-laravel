@@ -1,6 +1,7 @@
-//! The package's use cases. The manager calls them; call them directly when you need one
-//! without the container.
+//! The use cases. Every public action is reachable from [`WebhooksManager`](crate::WebhooksManager).
 
-mod greet;
+pub mod inbound;
+pub mod outbound;
+mod prune;
 
-pub use greet::Greet;
+pub use prune::Prune;

@@ -1,0 +1,51 @@
+//! A GitHub-format webhook signature scheme (`laravel webhooks:make-scheme github`).
+//!
+//! Register it in a service provider's `boot()`:
+//! `webhooks_for_rust_laravel::schemes::schemes().extend("github", {{ class }})?;`
+
+use webhooks_for_rust_laravel::async_trait;
+use webhooks_for_rust_laravel::enums::{RejectionReason, SecretEncoding};
+use webhooks_for_rust_laravel::schemes::{
+    EndpointSecrets, IncomingWebhook, OutgoingWebhook, SignatureHeaders, SignatureScheme, VerifiedWebhook, hex,
+};
+use webhooks_for_rust_laravel::WebhooksError;
+
+/// GitHub's `X-Hub-Signature-256: sha256=<hex HMAC of the body>`.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct {{ class }};
+
+#[async_trait]
+impl SignatureScheme for {{ class }} {
+    async fn verify(&self, request: &IncomingWebhook, secrets: &EndpointSecrets) -> Result<VerifiedWebhook, WebhooksError> {
+        let header = request
+            .header("x-hub-signature-256")
+            .ok_or(WebhooksError::rejected(RejectionReason::MissingSignature))?;
+        let mac = header.strip_prefix("sha256=").and_then(hex::decode).unwrap_or_default();
+        let slot = secrets
+            .matches(&request.body, &mac, SecretEncoding::Raw)
+            .ok_or(WebhooksError::rejected(RejectionReason::InvalidSignature))?;
+        Ok(VerifiedWebhook::new(
+            request.header("x-github-delivery").map(str::to_owned),
+            None,
+            request.header("x-github-event").map(str::to_owned),
+            false,
+            slot,
+        ))
+    }
+
+    fn can_sign(&self) -> bool {
+        true
+    }
+
+    fn sign(&self, message: &OutgoingWebhook, secrets: &EndpointSecrets) -> Result<SignatureHeaders, WebhooksError> {
+        let macs = secrets.sign(message.body.as_bytes(), SecretEncoding::Raw);
+        let mac = macs.first().ok_or(WebhooksError::SigningUnavailable)?;
+        Ok(SignatureHeaders {
+            headers: vec![
+                ("X-Hub-Signature-256".to_owned(), format!("sha256={}", hex::encode(mac))),
+                ("X-GitHub-Delivery".to_owned(), message.id.clone()),
+                ("X-GitHub-Event".to_owned(), message.event_type.clone()),
+            ],
+        })
+    }
+}

@@ -1,0 +1,39 @@
+//! A webhooks-for-rust-laravel signature scheme (`laravel webhooks:make-scheme blank`).
+//!
+//! Fill in the sender's format: read its headers, rebuild the signed message, and ask
+//! `secrets.matches()` whether the MAC fits (the scheme never sees a secret). Implement
+//! `can_sign` and `sign` too if you send in this format (and for `SignedWebhookRequest` in
+//! your tests).
+//!
+//! Register it in a service provider's `boot()`:
+//! `webhooks_for_rust_laravel::schemes::schemes().extend("my-sender", {{ class }})?;`
+
+use webhooks_for_rust_laravel::async_trait;
+use webhooks_for_rust_laravel::enums::{RejectionReason, SecretEncoding};
+use webhooks_for_rust_laravel::schemes::{EndpointSecrets, IncomingWebhook, SignatureScheme, VerifiedWebhook, hex};
+use webhooks_for_rust_laravel::WebhooksError;
+
+/// A sender's signature format.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct {{ class }};
+
+#[async_trait]
+impl SignatureScheme for {{ class }} {
+    async fn verify(&self, request: &IncomingWebhook, secrets: &EndpointSecrets) -> Result<VerifiedWebhook, WebhooksError> {
+        let signature = request
+            .header("x-signature")
+            .ok_or(WebhooksError::rejected(RejectionReason::MissingSignature))?;
+        let mac = hex::decode(signature).unwrap_or_default();
+        // The MAC of the raw body, keyed by the secret's bytes. Adjust to the sender's format.
+        let slot = secrets
+            .matches(&request.body, &mac, SecretEncoding::Raw)
+            .ok_or(WebhooksError::rejected(RejectionReason::InvalidSignature))?;
+        Ok(VerifiedWebhook::new(
+            request.header("x-delivery-id").map(str::to_owned), // the sender's delivery id, for dedupe
+            None,                                                // the signed time, if the format has one
+            request.header("x-event").map(str::to_owned),
+            false, // true only when the id is covered by the MAC
+            slot,
+        ))
+    }
+}

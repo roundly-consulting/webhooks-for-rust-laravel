@@ -1,0 +1,4223 @@
+{
+    "configs": {
+        "default": [],
+        "schedule": {
+            "webhooks.outbound.retry.schedule": [
+                10,
+                60,
+                300
+            ]
+        },
+        "no jitter": {
+            "webhooks.outbound.retry.jitter_permille": 0
+        },
+        "steep": {
+            "webhooks.outbound.retry.base": 5,
+            "webhooks.outbound.retry.multiplier": 10,
+            "webhooks.outbound.retry.cap": 3600,
+            "webhooks.outbound.retry.max_retry_after": 600
+        }
+    },
+    "vectors": [
+        {
+            "config": "default",
+            "jitter": -100,
+            "attempt": 1,
+            "retry_after": null,
+            "delay": 54
+        },
+        {
+            "config": "default",
+            "jitter": -100,
+            "attempt": 1,
+            "retry_after": 30,
+            "delay": 54
+        },
+        {
+            "config": "default",
+            "jitter": -100,
+            "attempt": 1,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": -100,
+            "attempt": 2,
+            "retry_after": null,
+            "delay": 216
+        },
+        {
+            "config": "default",
+            "jitter": -100,
+            "attempt": 2,
+            "retry_after": 30,
+            "delay": 216
+        },
+        {
+            "config": "default",
+            "jitter": -100,
+            "attempt": 2,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": -100,
+            "attempt": 3,
+            "retry_after": null,
+            "delay": 864
+        },
+        {
+            "config": "default",
+            "jitter": -100,
+            "attempt": 3,
+            "retry_after": 30,
+            "delay": 864
+        },
+        {
+            "config": "default",
+            "jitter": -100,
+            "attempt": 3,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": -100,
+            "attempt": 4,
+            "retry_after": null,
+            "delay": 3456
+        },
+        {
+            "config": "default",
+            "jitter": -100,
+            "attempt": 4,
+            "retry_after": 30,
+            "delay": 3456
+        },
+        {
+            "config": "default",
+            "jitter": -100,
+            "attempt": 4,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": -100,
+            "attempt": 5,
+            "retry_after": null,
+            "delay": 13824
+        },
+        {
+            "config": "default",
+            "jitter": -100,
+            "attempt": 5,
+            "retry_after": 30,
+            "delay": 13824
+        },
+        {
+            "config": "default",
+            "jitter": -100,
+            "attempt": 5,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": -100,
+            "attempt": 6,
+            "retry_after": null,
+            "delay": 29160
+        },
+        {
+            "config": "default",
+            "jitter": -100,
+            "attempt": 6,
+            "retry_after": 30,
+            "delay": 29160
+        },
+        {
+            "config": "default",
+            "jitter": -100,
+            "attempt": 6,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": -100,
+            "attempt": 7,
+            "retry_after": null,
+            "delay": 29160
+        },
+        {
+            "config": "default",
+            "jitter": -100,
+            "attempt": 7,
+            "retry_after": 30,
+            "delay": 29160
+        },
+        {
+            "config": "default",
+            "jitter": -100,
+            "attempt": 7,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": -100,
+            "attempt": 8,
+            "retry_after": null,
+            "delay": 29160
+        },
+        {
+            "config": "default",
+            "jitter": -100,
+            "attempt": 8,
+            "retry_after": 30,
+            "delay": 29160
+        },
+        {
+            "config": "default",
+            "jitter": -100,
+            "attempt": 8,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": -100,
+            "attempt": 9,
+            "retry_after": null,
+            "delay": 29160
+        },
+        {
+            "config": "default",
+            "jitter": -100,
+            "attempt": 9,
+            "retry_after": 30,
+            "delay": 29160
+        },
+        {
+            "config": "default",
+            "jitter": -100,
+            "attempt": 9,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": -100,
+            "attempt": 10,
+            "retry_after": null,
+            "delay": 29160
+        },
+        {
+            "config": "default",
+            "jitter": -100,
+            "attempt": 10,
+            "retry_after": 30,
+            "delay": 29160
+        },
+        {
+            "config": "default",
+            "jitter": -100,
+            "attempt": 10,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 0,
+            "attempt": 1,
+            "retry_after": null,
+            "delay": 60
+        },
+        {
+            "config": "default",
+            "jitter": 0,
+            "attempt": 1,
+            "retry_after": 30,
+            "delay": 60
+        },
+        {
+            "config": "default",
+            "jitter": 0,
+            "attempt": 1,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 0,
+            "attempt": 2,
+            "retry_after": null,
+            "delay": 240
+        },
+        {
+            "config": "default",
+            "jitter": 0,
+            "attempt": 2,
+            "retry_after": 30,
+            "delay": 240
+        },
+        {
+            "config": "default",
+            "jitter": 0,
+            "attempt": 2,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 0,
+            "attempt": 3,
+            "retry_after": null,
+            "delay": 960
+        },
+        {
+            "config": "default",
+            "jitter": 0,
+            "attempt": 3,
+            "retry_after": 30,
+            "delay": 960
+        },
+        {
+            "config": "default",
+            "jitter": 0,
+            "attempt": 3,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 0,
+            "attempt": 4,
+            "retry_after": null,
+            "delay": 3840
+        },
+        {
+            "config": "default",
+            "jitter": 0,
+            "attempt": 4,
+            "retry_after": 30,
+            "delay": 3840
+        },
+        {
+            "config": "default",
+            "jitter": 0,
+            "attempt": 4,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 0,
+            "attempt": 5,
+            "retry_after": null,
+            "delay": 15360
+        },
+        {
+            "config": "default",
+            "jitter": 0,
+            "attempt": 5,
+            "retry_after": 30,
+            "delay": 15360
+        },
+        {
+            "config": "default",
+            "jitter": 0,
+            "attempt": 5,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 0,
+            "attempt": 6,
+            "retry_after": null,
+            "delay": 32400
+        },
+        {
+            "config": "default",
+            "jitter": 0,
+            "attempt": 6,
+            "retry_after": 30,
+            "delay": 32400
+        },
+        {
+            "config": "default",
+            "jitter": 0,
+            "attempt": 6,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 0,
+            "attempt": 7,
+            "retry_after": null,
+            "delay": 32400
+        },
+        {
+            "config": "default",
+            "jitter": 0,
+            "attempt": 7,
+            "retry_after": 30,
+            "delay": 32400
+        },
+        {
+            "config": "default",
+            "jitter": 0,
+            "attempt": 7,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 0,
+            "attempt": 8,
+            "retry_after": null,
+            "delay": 32400
+        },
+        {
+            "config": "default",
+            "jitter": 0,
+            "attempt": 8,
+            "retry_after": 30,
+            "delay": 32400
+        },
+        {
+            "config": "default",
+            "jitter": 0,
+            "attempt": 8,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 0,
+            "attempt": 9,
+            "retry_after": null,
+            "delay": 32400
+        },
+        {
+            "config": "default",
+            "jitter": 0,
+            "attempt": 9,
+            "retry_after": 30,
+            "delay": 32400
+        },
+        {
+            "config": "default",
+            "jitter": 0,
+            "attempt": 9,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 0,
+            "attempt": 10,
+            "retry_after": null,
+            "delay": 32400
+        },
+        {
+            "config": "default",
+            "jitter": 0,
+            "attempt": 10,
+            "retry_after": 30,
+            "delay": 32400
+        },
+        {
+            "config": "default",
+            "jitter": 0,
+            "attempt": 10,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 37,
+            "attempt": 1,
+            "retry_after": null,
+            "delay": 62
+        },
+        {
+            "config": "default",
+            "jitter": 37,
+            "attempt": 1,
+            "retry_after": 30,
+            "delay": 62
+        },
+        {
+            "config": "default",
+            "jitter": 37,
+            "attempt": 1,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 37,
+            "attempt": 2,
+            "retry_after": null,
+            "delay": 248
+        },
+        {
+            "config": "default",
+            "jitter": 37,
+            "attempt": 2,
+            "retry_after": 30,
+            "delay": 248
+        },
+        {
+            "config": "default",
+            "jitter": 37,
+            "attempt": 2,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 37,
+            "attempt": 3,
+            "retry_after": null,
+            "delay": 995
+        },
+        {
+            "config": "default",
+            "jitter": 37,
+            "attempt": 3,
+            "retry_after": 30,
+            "delay": 995
+        },
+        {
+            "config": "default",
+            "jitter": 37,
+            "attempt": 3,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 37,
+            "attempt": 4,
+            "retry_after": null,
+            "delay": 3982
+        },
+        {
+            "config": "default",
+            "jitter": 37,
+            "attempt": 4,
+            "retry_after": 30,
+            "delay": 3982
+        },
+        {
+            "config": "default",
+            "jitter": 37,
+            "attempt": 4,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 37,
+            "attempt": 5,
+            "retry_after": null,
+            "delay": 15928
+        },
+        {
+            "config": "default",
+            "jitter": 37,
+            "attempt": 5,
+            "retry_after": 30,
+            "delay": 15928
+        },
+        {
+            "config": "default",
+            "jitter": 37,
+            "attempt": 5,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 37,
+            "attempt": 6,
+            "retry_after": null,
+            "delay": 33598
+        },
+        {
+            "config": "default",
+            "jitter": 37,
+            "attempt": 6,
+            "retry_after": 30,
+            "delay": 33598
+        },
+        {
+            "config": "default",
+            "jitter": 37,
+            "attempt": 6,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 37,
+            "attempt": 7,
+            "retry_after": null,
+            "delay": 33598
+        },
+        {
+            "config": "default",
+            "jitter": 37,
+            "attempt": 7,
+            "retry_after": 30,
+            "delay": 33598
+        },
+        {
+            "config": "default",
+            "jitter": 37,
+            "attempt": 7,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 37,
+            "attempt": 8,
+            "retry_after": null,
+            "delay": 33598
+        },
+        {
+            "config": "default",
+            "jitter": 37,
+            "attempt": 8,
+            "retry_after": 30,
+            "delay": 33598
+        },
+        {
+            "config": "default",
+            "jitter": 37,
+            "attempt": 8,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 37,
+            "attempt": 9,
+            "retry_after": null,
+            "delay": 33598
+        },
+        {
+            "config": "default",
+            "jitter": 37,
+            "attempt": 9,
+            "retry_after": 30,
+            "delay": 33598
+        },
+        {
+            "config": "default",
+            "jitter": 37,
+            "attempt": 9,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 37,
+            "attempt": 10,
+            "retry_after": null,
+            "delay": 33598
+        },
+        {
+            "config": "default",
+            "jitter": 37,
+            "attempt": 10,
+            "retry_after": 30,
+            "delay": 33598
+        },
+        {
+            "config": "default",
+            "jitter": 37,
+            "attempt": 10,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 100,
+            "attempt": 1,
+            "retry_after": null,
+            "delay": 66
+        },
+        {
+            "config": "default",
+            "jitter": 100,
+            "attempt": 1,
+            "retry_after": 30,
+            "delay": 66
+        },
+        {
+            "config": "default",
+            "jitter": 100,
+            "attempt": 1,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 100,
+            "attempt": 2,
+            "retry_after": null,
+            "delay": 264
+        },
+        {
+            "config": "default",
+            "jitter": 100,
+            "attempt": 2,
+            "retry_after": 30,
+            "delay": 264
+        },
+        {
+            "config": "default",
+            "jitter": 100,
+            "attempt": 2,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 100,
+            "attempt": 3,
+            "retry_after": null,
+            "delay": 1056
+        },
+        {
+            "config": "default",
+            "jitter": 100,
+            "attempt": 3,
+            "retry_after": 30,
+            "delay": 1056
+        },
+        {
+            "config": "default",
+            "jitter": 100,
+            "attempt": 3,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 100,
+            "attempt": 4,
+            "retry_after": null,
+            "delay": 4224
+        },
+        {
+            "config": "default",
+            "jitter": 100,
+            "attempt": 4,
+            "retry_after": 30,
+            "delay": 4224
+        },
+        {
+            "config": "default",
+            "jitter": 100,
+            "attempt": 4,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 100,
+            "attempt": 5,
+            "retry_after": null,
+            "delay": 16896
+        },
+        {
+            "config": "default",
+            "jitter": 100,
+            "attempt": 5,
+            "retry_after": 30,
+            "delay": 16896
+        },
+        {
+            "config": "default",
+            "jitter": 100,
+            "attempt": 5,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 100,
+            "attempt": 6,
+            "retry_after": null,
+            "delay": 35640
+        },
+        {
+            "config": "default",
+            "jitter": 100,
+            "attempt": 6,
+            "retry_after": 30,
+            "delay": 35640
+        },
+        {
+            "config": "default",
+            "jitter": 100,
+            "attempt": 6,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 100,
+            "attempt": 7,
+            "retry_after": null,
+            "delay": 35640
+        },
+        {
+            "config": "default",
+            "jitter": 100,
+            "attempt": 7,
+            "retry_after": 30,
+            "delay": 35640
+        },
+        {
+            "config": "default",
+            "jitter": 100,
+            "attempt": 7,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 100,
+            "attempt": 8,
+            "retry_after": null,
+            "delay": 35640
+        },
+        {
+            "config": "default",
+            "jitter": 100,
+            "attempt": 8,
+            "retry_after": 30,
+            "delay": 35640
+        },
+        {
+            "config": "default",
+            "jitter": 100,
+            "attempt": 8,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 100,
+            "attempt": 9,
+            "retry_after": null,
+            "delay": 35640
+        },
+        {
+            "config": "default",
+            "jitter": 100,
+            "attempt": 9,
+            "retry_after": 30,
+            "delay": 35640
+        },
+        {
+            "config": "default",
+            "jitter": 100,
+            "attempt": 9,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 100,
+            "attempt": 10,
+            "retry_after": null,
+            "delay": 35640
+        },
+        {
+            "config": "default",
+            "jitter": 100,
+            "attempt": 10,
+            "retry_after": 30,
+            "delay": 35640
+        },
+        {
+            "config": "default",
+            "jitter": 100,
+            "attempt": 10,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 500,
+            "attempt": 1,
+            "retry_after": null,
+            "delay": 66
+        },
+        {
+            "config": "default",
+            "jitter": 500,
+            "attempt": 1,
+            "retry_after": 30,
+            "delay": 66
+        },
+        {
+            "config": "default",
+            "jitter": 500,
+            "attempt": 1,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 500,
+            "attempt": 2,
+            "retry_after": null,
+            "delay": 264
+        },
+        {
+            "config": "default",
+            "jitter": 500,
+            "attempt": 2,
+            "retry_after": 30,
+            "delay": 264
+        },
+        {
+            "config": "default",
+            "jitter": 500,
+            "attempt": 2,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 500,
+            "attempt": 3,
+            "retry_after": null,
+            "delay": 1056
+        },
+        {
+            "config": "default",
+            "jitter": 500,
+            "attempt": 3,
+            "retry_after": 30,
+            "delay": 1056
+        },
+        {
+            "config": "default",
+            "jitter": 500,
+            "attempt": 3,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 500,
+            "attempt": 4,
+            "retry_after": null,
+            "delay": 4224
+        },
+        {
+            "config": "default",
+            "jitter": 500,
+            "attempt": 4,
+            "retry_after": 30,
+            "delay": 4224
+        },
+        {
+            "config": "default",
+            "jitter": 500,
+            "attempt": 4,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 500,
+            "attempt": 5,
+            "retry_after": null,
+            "delay": 16896
+        },
+        {
+            "config": "default",
+            "jitter": 500,
+            "attempt": 5,
+            "retry_after": 30,
+            "delay": 16896
+        },
+        {
+            "config": "default",
+            "jitter": 500,
+            "attempt": 5,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 500,
+            "attempt": 6,
+            "retry_after": null,
+            "delay": 35640
+        },
+        {
+            "config": "default",
+            "jitter": 500,
+            "attempt": 6,
+            "retry_after": 30,
+            "delay": 35640
+        },
+        {
+            "config": "default",
+            "jitter": 500,
+            "attempt": 6,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 500,
+            "attempt": 7,
+            "retry_after": null,
+            "delay": 35640
+        },
+        {
+            "config": "default",
+            "jitter": 500,
+            "attempt": 7,
+            "retry_after": 30,
+            "delay": 35640
+        },
+        {
+            "config": "default",
+            "jitter": 500,
+            "attempt": 7,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 500,
+            "attempt": 8,
+            "retry_after": null,
+            "delay": 35640
+        },
+        {
+            "config": "default",
+            "jitter": 500,
+            "attempt": 8,
+            "retry_after": 30,
+            "delay": 35640
+        },
+        {
+            "config": "default",
+            "jitter": 500,
+            "attempt": 8,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 500,
+            "attempt": 9,
+            "retry_after": null,
+            "delay": 35640
+        },
+        {
+            "config": "default",
+            "jitter": 500,
+            "attempt": 9,
+            "retry_after": 30,
+            "delay": 35640
+        },
+        {
+            "config": "default",
+            "jitter": 500,
+            "attempt": 9,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "default",
+            "jitter": 500,
+            "attempt": 10,
+            "retry_after": null,
+            "delay": 35640
+        },
+        {
+            "config": "default",
+            "jitter": 500,
+            "attempt": 10,
+            "retry_after": 30,
+            "delay": 35640
+        },
+        {
+            "config": "default",
+            "jitter": 500,
+            "attempt": 10,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": -100,
+            "attempt": 1,
+            "retry_after": null,
+            "delay": 9
+        },
+        {
+            "config": "schedule",
+            "jitter": -100,
+            "attempt": 1,
+            "retry_after": 30,
+            "delay": 30
+        },
+        {
+            "config": "schedule",
+            "jitter": -100,
+            "attempt": 1,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": -100,
+            "attempt": 2,
+            "retry_after": null,
+            "delay": 54
+        },
+        {
+            "config": "schedule",
+            "jitter": -100,
+            "attempt": 2,
+            "retry_after": 30,
+            "delay": 54
+        },
+        {
+            "config": "schedule",
+            "jitter": -100,
+            "attempt": 2,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": -100,
+            "attempt": 3,
+            "retry_after": null,
+            "delay": 270
+        },
+        {
+            "config": "schedule",
+            "jitter": -100,
+            "attempt": 3,
+            "retry_after": 30,
+            "delay": 270
+        },
+        {
+            "config": "schedule",
+            "jitter": -100,
+            "attempt": 3,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": -100,
+            "attempt": 4,
+            "retry_after": null,
+            "delay": 270
+        },
+        {
+            "config": "schedule",
+            "jitter": -100,
+            "attempt": 4,
+            "retry_after": 30,
+            "delay": 270
+        },
+        {
+            "config": "schedule",
+            "jitter": -100,
+            "attempt": 4,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": -100,
+            "attempt": 5,
+            "retry_after": null,
+            "delay": 270
+        },
+        {
+            "config": "schedule",
+            "jitter": -100,
+            "attempt": 5,
+            "retry_after": 30,
+            "delay": 270
+        },
+        {
+            "config": "schedule",
+            "jitter": -100,
+            "attempt": 5,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": -100,
+            "attempt": 6,
+            "retry_after": null,
+            "delay": 270
+        },
+        {
+            "config": "schedule",
+            "jitter": -100,
+            "attempt": 6,
+            "retry_after": 30,
+            "delay": 270
+        },
+        {
+            "config": "schedule",
+            "jitter": -100,
+            "attempt": 6,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": -100,
+            "attempt": 7,
+            "retry_after": null,
+            "delay": 270
+        },
+        {
+            "config": "schedule",
+            "jitter": -100,
+            "attempt": 7,
+            "retry_after": 30,
+            "delay": 270
+        },
+        {
+            "config": "schedule",
+            "jitter": -100,
+            "attempt": 7,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": -100,
+            "attempt": 8,
+            "retry_after": null,
+            "delay": 270
+        },
+        {
+            "config": "schedule",
+            "jitter": -100,
+            "attempt": 8,
+            "retry_after": 30,
+            "delay": 270
+        },
+        {
+            "config": "schedule",
+            "jitter": -100,
+            "attempt": 8,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": -100,
+            "attempt": 9,
+            "retry_after": null,
+            "delay": 270
+        },
+        {
+            "config": "schedule",
+            "jitter": -100,
+            "attempt": 9,
+            "retry_after": 30,
+            "delay": 270
+        },
+        {
+            "config": "schedule",
+            "jitter": -100,
+            "attempt": 9,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": -100,
+            "attempt": 10,
+            "retry_after": null,
+            "delay": 270
+        },
+        {
+            "config": "schedule",
+            "jitter": -100,
+            "attempt": 10,
+            "retry_after": 30,
+            "delay": 270
+        },
+        {
+            "config": "schedule",
+            "jitter": -100,
+            "attempt": 10,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 0,
+            "attempt": 1,
+            "retry_after": null,
+            "delay": 10
+        },
+        {
+            "config": "schedule",
+            "jitter": 0,
+            "attempt": 1,
+            "retry_after": 30,
+            "delay": 30
+        },
+        {
+            "config": "schedule",
+            "jitter": 0,
+            "attempt": 1,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 0,
+            "attempt": 2,
+            "retry_after": null,
+            "delay": 60
+        },
+        {
+            "config": "schedule",
+            "jitter": 0,
+            "attempt": 2,
+            "retry_after": 30,
+            "delay": 60
+        },
+        {
+            "config": "schedule",
+            "jitter": 0,
+            "attempt": 2,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 0,
+            "attempt": 3,
+            "retry_after": null,
+            "delay": 300
+        },
+        {
+            "config": "schedule",
+            "jitter": 0,
+            "attempt": 3,
+            "retry_after": 30,
+            "delay": 300
+        },
+        {
+            "config": "schedule",
+            "jitter": 0,
+            "attempt": 3,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 0,
+            "attempt": 4,
+            "retry_after": null,
+            "delay": 300
+        },
+        {
+            "config": "schedule",
+            "jitter": 0,
+            "attempt": 4,
+            "retry_after": 30,
+            "delay": 300
+        },
+        {
+            "config": "schedule",
+            "jitter": 0,
+            "attempt": 4,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 0,
+            "attempt": 5,
+            "retry_after": null,
+            "delay": 300
+        },
+        {
+            "config": "schedule",
+            "jitter": 0,
+            "attempt": 5,
+            "retry_after": 30,
+            "delay": 300
+        },
+        {
+            "config": "schedule",
+            "jitter": 0,
+            "attempt": 5,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 0,
+            "attempt": 6,
+            "retry_after": null,
+            "delay": 300
+        },
+        {
+            "config": "schedule",
+            "jitter": 0,
+            "attempt": 6,
+            "retry_after": 30,
+            "delay": 300
+        },
+        {
+            "config": "schedule",
+            "jitter": 0,
+            "attempt": 6,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 0,
+            "attempt": 7,
+            "retry_after": null,
+            "delay": 300
+        },
+        {
+            "config": "schedule",
+            "jitter": 0,
+            "attempt": 7,
+            "retry_after": 30,
+            "delay": 300
+        },
+        {
+            "config": "schedule",
+            "jitter": 0,
+            "attempt": 7,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 0,
+            "attempt": 8,
+            "retry_after": null,
+            "delay": 300
+        },
+        {
+            "config": "schedule",
+            "jitter": 0,
+            "attempt": 8,
+            "retry_after": 30,
+            "delay": 300
+        },
+        {
+            "config": "schedule",
+            "jitter": 0,
+            "attempt": 8,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 0,
+            "attempt": 9,
+            "retry_after": null,
+            "delay": 300
+        },
+        {
+            "config": "schedule",
+            "jitter": 0,
+            "attempt": 9,
+            "retry_after": 30,
+            "delay": 300
+        },
+        {
+            "config": "schedule",
+            "jitter": 0,
+            "attempt": 9,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 0,
+            "attempt": 10,
+            "retry_after": null,
+            "delay": 300
+        },
+        {
+            "config": "schedule",
+            "jitter": 0,
+            "attempt": 10,
+            "retry_after": 30,
+            "delay": 300
+        },
+        {
+            "config": "schedule",
+            "jitter": 0,
+            "attempt": 10,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 37,
+            "attempt": 1,
+            "retry_after": null,
+            "delay": 10
+        },
+        {
+            "config": "schedule",
+            "jitter": 37,
+            "attempt": 1,
+            "retry_after": 30,
+            "delay": 30
+        },
+        {
+            "config": "schedule",
+            "jitter": 37,
+            "attempt": 1,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 37,
+            "attempt": 2,
+            "retry_after": null,
+            "delay": 62
+        },
+        {
+            "config": "schedule",
+            "jitter": 37,
+            "attempt": 2,
+            "retry_after": 30,
+            "delay": 62
+        },
+        {
+            "config": "schedule",
+            "jitter": 37,
+            "attempt": 2,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 37,
+            "attempt": 3,
+            "retry_after": null,
+            "delay": 311
+        },
+        {
+            "config": "schedule",
+            "jitter": 37,
+            "attempt": 3,
+            "retry_after": 30,
+            "delay": 311
+        },
+        {
+            "config": "schedule",
+            "jitter": 37,
+            "attempt": 3,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 37,
+            "attempt": 4,
+            "retry_after": null,
+            "delay": 311
+        },
+        {
+            "config": "schedule",
+            "jitter": 37,
+            "attempt": 4,
+            "retry_after": 30,
+            "delay": 311
+        },
+        {
+            "config": "schedule",
+            "jitter": 37,
+            "attempt": 4,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 37,
+            "attempt": 5,
+            "retry_after": null,
+            "delay": 311
+        },
+        {
+            "config": "schedule",
+            "jitter": 37,
+            "attempt": 5,
+            "retry_after": 30,
+            "delay": 311
+        },
+        {
+            "config": "schedule",
+            "jitter": 37,
+            "attempt": 5,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 37,
+            "attempt": 6,
+            "retry_after": null,
+            "delay": 311
+        },
+        {
+            "config": "schedule",
+            "jitter": 37,
+            "attempt": 6,
+            "retry_after": 30,
+            "delay": 311
+        },
+        {
+            "config": "schedule",
+            "jitter": 37,
+            "attempt": 6,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 37,
+            "attempt": 7,
+            "retry_after": null,
+            "delay": 311
+        },
+        {
+            "config": "schedule",
+            "jitter": 37,
+            "attempt": 7,
+            "retry_after": 30,
+            "delay": 311
+        },
+        {
+            "config": "schedule",
+            "jitter": 37,
+            "attempt": 7,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 37,
+            "attempt": 8,
+            "retry_after": null,
+            "delay": 311
+        },
+        {
+            "config": "schedule",
+            "jitter": 37,
+            "attempt": 8,
+            "retry_after": 30,
+            "delay": 311
+        },
+        {
+            "config": "schedule",
+            "jitter": 37,
+            "attempt": 8,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 37,
+            "attempt": 9,
+            "retry_after": null,
+            "delay": 311
+        },
+        {
+            "config": "schedule",
+            "jitter": 37,
+            "attempt": 9,
+            "retry_after": 30,
+            "delay": 311
+        },
+        {
+            "config": "schedule",
+            "jitter": 37,
+            "attempt": 9,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 37,
+            "attempt": 10,
+            "retry_after": null,
+            "delay": 311
+        },
+        {
+            "config": "schedule",
+            "jitter": 37,
+            "attempt": 10,
+            "retry_after": 30,
+            "delay": 311
+        },
+        {
+            "config": "schedule",
+            "jitter": 37,
+            "attempt": 10,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 100,
+            "attempt": 1,
+            "retry_after": null,
+            "delay": 11
+        },
+        {
+            "config": "schedule",
+            "jitter": 100,
+            "attempt": 1,
+            "retry_after": 30,
+            "delay": 30
+        },
+        {
+            "config": "schedule",
+            "jitter": 100,
+            "attempt": 1,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 100,
+            "attempt": 2,
+            "retry_after": null,
+            "delay": 66
+        },
+        {
+            "config": "schedule",
+            "jitter": 100,
+            "attempt": 2,
+            "retry_after": 30,
+            "delay": 66
+        },
+        {
+            "config": "schedule",
+            "jitter": 100,
+            "attempt": 2,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 100,
+            "attempt": 3,
+            "retry_after": null,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 100,
+            "attempt": 3,
+            "retry_after": 30,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 100,
+            "attempt": 3,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 100,
+            "attempt": 4,
+            "retry_after": null,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 100,
+            "attempt": 4,
+            "retry_after": 30,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 100,
+            "attempt": 4,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 100,
+            "attempt": 5,
+            "retry_after": null,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 100,
+            "attempt": 5,
+            "retry_after": 30,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 100,
+            "attempt": 5,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 100,
+            "attempt": 6,
+            "retry_after": null,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 100,
+            "attempt": 6,
+            "retry_after": 30,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 100,
+            "attempt": 6,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 100,
+            "attempt": 7,
+            "retry_after": null,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 100,
+            "attempt": 7,
+            "retry_after": 30,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 100,
+            "attempt": 7,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 100,
+            "attempt": 8,
+            "retry_after": null,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 100,
+            "attempt": 8,
+            "retry_after": 30,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 100,
+            "attempt": 8,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 100,
+            "attempt": 9,
+            "retry_after": null,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 100,
+            "attempt": 9,
+            "retry_after": 30,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 100,
+            "attempt": 9,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 100,
+            "attempt": 10,
+            "retry_after": null,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 100,
+            "attempt": 10,
+            "retry_after": 30,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 100,
+            "attempt": 10,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 500,
+            "attempt": 1,
+            "retry_after": null,
+            "delay": 11
+        },
+        {
+            "config": "schedule",
+            "jitter": 500,
+            "attempt": 1,
+            "retry_after": 30,
+            "delay": 30
+        },
+        {
+            "config": "schedule",
+            "jitter": 500,
+            "attempt": 1,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 500,
+            "attempt": 2,
+            "retry_after": null,
+            "delay": 66
+        },
+        {
+            "config": "schedule",
+            "jitter": 500,
+            "attempt": 2,
+            "retry_after": 30,
+            "delay": 66
+        },
+        {
+            "config": "schedule",
+            "jitter": 500,
+            "attempt": 2,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 500,
+            "attempt": 3,
+            "retry_after": null,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 500,
+            "attempt": 3,
+            "retry_after": 30,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 500,
+            "attempt": 3,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 500,
+            "attempt": 4,
+            "retry_after": null,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 500,
+            "attempt": 4,
+            "retry_after": 30,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 500,
+            "attempt": 4,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 500,
+            "attempt": 5,
+            "retry_after": null,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 500,
+            "attempt": 5,
+            "retry_after": 30,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 500,
+            "attempt": 5,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 500,
+            "attempt": 6,
+            "retry_after": null,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 500,
+            "attempt": 6,
+            "retry_after": 30,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 500,
+            "attempt": 6,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 500,
+            "attempt": 7,
+            "retry_after": null,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 500,
+            "attempt": 7,
+            "retry_after": 30,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 500,
+            "attempt": 7,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 500,
+            "attempt": 8,
+            "retry_after": null,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 500,
+            "attempt": 8,
+            "retry_after": 30,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 500,
+            "attempt": 8,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 500,
+            "attempt": 9,
+            "retry_after": null,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 500,
+            "attempt": 9,
+            "retry_after": 30,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 500,
+            "attempt": 9,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "schedule",
+            "jitter": 500,
+            "attempt": 10,
+            "retry_after": null,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 500,
+            "attempt": 10,
+            "retry_after": 30,
+            "delay": 330
+        },
+        {
+            "config": "schedule",
+            "jitter": 500,
+            "attempt": 10,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": -100,
+            "attempt": 1,
+            "retry_after": null,
+            "delay": 60
+        },
+        {
+            "config": "no jitter",
+            "jitter": -100,
+            "attempt": 1,
+            "retry_after": 30,
+            "delay": 60
+        },
+        {
+            "config": "no jitter",
+            "jitter": -100,
+            "attempt": 1,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": -100,
+            "attempt": 2,
+            "retry_after": null,
+            "delay": 240
+        },
+        {
+            "config": "no jitter",
+            "jitter": -100,
+            "attempt": 2,
+            "retry_after": 30,
+            "delay": 240
+        },
+        {
+            "config": "no jitter",
+            "jitter": -100,
+            "attempt": 2,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": -100,
+            "attempt": 3,
+            "retry_after": null,
+            "delay": 960
+        },
+        {
+            "config": "no jitter",
+            "jitter": -100,
+            "attempt": 3,
+            "retry_after": 30,
+            "delay": 960
+        },
+        {
+            "config": "no jitter",
+            "jitter": -100,
+            "attempt": 3,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": -100,
+            "attempt": 4,
+            "retry_after": null,
+            "delay": 3840
+        },
+        {
+            "config": "no jitter",
+            "jitter": -100,
+            "attempt": 4,
+            "retry_after": 30,
+            "delay": 3840
+        },
+        {
+            "config": "no jitter",
+            "jitter": -100,
+            "attempt": 4,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": -100,
+            "attempt": 5,
+            "retry_after": null,
+            "delay": 15360
+        },
+        {
+            "config": "no jitter",
+            "jitter": -100,
+            "attempt": 5,
+            "retry_after": 30,
+            "delay": 15360
+        },
+        {
+            "config": "no jitter",
+            "jitter": -100,
+            "attempt": 5,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": -100,
+            "attempt": 6,
+            "retry_after": null,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": -100,
+            "attempt": 6,
+            "retry_after": 30,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": -100,
+            "attempt": 6,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": -100,
+            "attempt": 7,
+            "retry_after": null,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": -100,
+            "attempt": 7,
+            "retry_after": 30,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": -100,
+            "attempt": 7,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": -100,
+            "attempt": 8,
+            "retry_after": null,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": -100,
+            "attempt": 8,
+            "retry_after": 30,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": -100,
+            "attempt": 8,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": -100,
+            "attempt": 9,
+            "retry_after": null,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": -100,
+            "attempt": 9,
+            "retry_after": 30,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": -100,
+            "attempt": 9,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": -100,
+            "attempt": 10,
+            "retry_after": null,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": -100,
+            "attempt": 10,
+            "retry_after": 30,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": -100,
+            "attempt": 10,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 0,
+            "attempt": 1,
+            "retry_after": null,
+            "delay": 60
+        },
+        {
+            "config": "no jitter",
+            "jitter": 0,
+            "attempt": 1,
+            "retry_after": 30,
+            "delay": 60
+        },
+        {
+            "config": "no jitter",
+            "jitter": 0,
+            "attempt": 1,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 0,
+            "attempt": 2,
+            "retry_after": null,
+            "delay": 240
+        },
+        {
+            "config": "no jitter",
+            "jitter": 0,
+            "attempt": 2,
+            "retry_after": 30,
+            "delay": 240
+        },
+        {
+            "config": "no jitter",
+            "jitter": 0,
+            "attempt": 2,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 0,
+            "attempt": 3,
+            "retry_after": null,
+            "delay": 960
+        },
+        {
+            "config": "no jitter",
+            "jitter": 0,
+            "attempt": 3,
+            "retry_after": 30,
+            "delay": 960
+        },
+        {
+            "config": "no jitter",
+            "jitter": 0,
+            "attempt": 3,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 0,
+            "attempt": 4,
+            "retry_after": null,
+            "delay": 3840
+        },
+        {
+            "config": "no jitter",
+            "jitter": 0,
+            "attempt": 4,
+            "retry_after": 30,
+            "delay": 3840
+        },
+        {
+            "config": "no jitter",
+            "jitter": 0,
+            "attempt": 4,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 0,
+            "attempt": 5,
+            "retry_after": null,
+            "delay": 15360
+        },
+        {
+            "config": "no jitter",
+            "jitter": 0,
+            "attempt": 5,
+            "retry_after": 30,
+            "delay": 15360
+        },
+        {
+            "config": "no jitter",
+            "jitter": 0,
+            "attempt": 5,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 0,
+            "attempt": 6,
+            "retry_after": null,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 0,
+            "attempt": 6,
+            "retry_after": 30,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 0,
+            "attempt": 6,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 0,
+            "attempt": 7,
+            "retry_after": null,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 0,
+            "attempt": 7,
+            "retry_after": 30,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 0,
+            "attempt": 7,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 0,
+            "attempt": 8,
+            "retry_after": null,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 0,
+            "attempt": 8,
+            "retry_after": 30,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 0,
+            "attempt": 8,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 0,
+            "attempt": 9,
+            "retry_after": null,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 0,
+            "attempt": 9,
+            "retry_after": 30,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 0,
+            "attempt": 9,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 0,
+            "attempt": 10,
+            "retry_after": null,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 0,
+            "attempt": 10,
+            "retry_after": 30,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 0,
+            "attempt": 10,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 37,
+            "attempt": 1,
+            "retry_after": null,
+            "delay": 60
+        },
+        {
+            "config": "no jitter",
+            "jitter": 37,
+            "attempt": 1,
+            "retry_after": 30,
+            "delay": 60
+        },
+        {
+            "config": "no jitter",
+            "jitter": 37,
+            "attempt": 1,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 37,
+            "attempt": 2,
+            "retry_after": null,
+            "delay": 240
+        },
+        {
+            "config": "no jitter",
+            "jitter": 37,
+            "attempt": 2,
+            "retry_after": 30,
+            "delay": 240
+        },
+        {
+            "config": "no jitter",
+            "jitter": 37,
+            "attempt": 2,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 37,
+            "attempt": 3,
+            "retry_after": null,
+            "delay": 960
+        },
+        {
+            "config": "no jitter",
+            "jitter": 37,
+            "attempt": 3,
+            "retry_after": 30,
+            "delay": 960
+        },
+        {
+            "config": "no jitter",
+            "jitter": 37,
+            "attempt": 3,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 37,
+            "attempt": 4,
+            "retry_after": null,
+            "delay": 3840
+        },
+        {
+            "config": "no jitter",
+            "jitter": 37,
+            "attempt": 4,
+            "retry_after": 30,
+            "delay": 3840
+        },
+        {
+            "config": "no jitter",
+            "jitter": 37,
+            "attempt": 4,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 37,
+            "attempt": 5,
+            "retry_after": null,
+            "delay": 15360
+        },
+        {
+            "config": "no jitter",
+            "jitter": 37,
+            "attempt": 5,
+            "retry_after": 30,
+            "delay": 15360
+        },
+        {
+            "config": "no jitter",
+            "jitter": 37,
+            "attempt": 5,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 37,
+            "attempt": 6,
+            "retry_after": null,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 37,
+            "attempt": 6,
+            "retry_after": 30,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 37,
+            "attempt": 6,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 37,
+            "attempt": 7,
+            "retry_after": null,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 37,
+            "attempt": 7,
+            "retry_after": 30,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 37,
+            "attempt": 7,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 37,
+            "attempt": 8,
+            "retry_after": null,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 37,
+            "attempt": 8,
+            "retry_after": 30,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 37,
+            "attempt": 8,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 37,
+            "attempt": 9,
+            "retry_after": null,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 37,
+            "attempt": 9,
+            "retry_after": 30,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 37,
+            "attempt": 9,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 37,
+            "attempt": 10,
+            "retry_after": null,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 37,
+            "attempt": 10,
+            "retry_after": 30,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 37,
+            "attempt": 10,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 100,
+            "attempt": 1,
+            "retry_after": null,
+            "delay": 60
+        },
+        {
+            "config": "no jitter",
+            "jitter": 100,
+            "attempt": 1,
+            "retry_after": 30,
+            "delay": 60
+        },
+        {
+            "config": "no jitter",
+            "jitter": 100,
+            "attempt": 1,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 100,
+            "attempt": 2,
+            "retry_after": null,
+            "delay": 240
+        },
+        {
+            "config": "no jitter",
+            "jitter": 100,
+            "attempt": 2,
+            "retry_after": 30,
+            "delay": 240
+        },
+        {
+            "config": "no jitter",
+            "jitter": 100,
+            "attempt": 2,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 100,
+            "attempt": 3,
+            "retry_after": null,
+            "delay": 960
+        },
+        {
+            "config": "no jitter",
+            "jitter": 100,
+            "attempt": 3,
+            "retry_after": 30,
+            "delay": 960
+        },
+        {
+            "config": "no jitter",
+            "jitter": 100,
+            "attempt": 3,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 100,
+            "attempt": 4,
+            "retry_after": null,
+            "delay": 3840
+        },
+        {
+            "config": "no jitter",
+            "jitter": 100,
+            "attempt": 4,
+            "retry_after": 30,
+            "delay": 3840
+        },
+        {
+            "config": "no jitter",
+            "jitter": 100,
+            "attempt": 4,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 100,
+            "attempt": 5,
+            "retry_after": null,
+            "delay": 15360
+        },
+        {
+            "config": "no jitter",
+            "jitter": 100,
+            "attempt": 5,
+            "retry_after": 30,
+            "delay": 15360
+        },
+        {
+            "config": "no jitter",
+            "jitter": 100,
+            "attempt": 5,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 100,
+            "attempt": 6,
+            "retry_after": null,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 100,
+            "attempt": 6,
+            "retry_after": 30,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 100,
+            "attempt": 6,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 100,
+            "attempt": 7,
+            "retry_after": null,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 100,
+            "attempt": 7,
+            "retry_after": 30,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 100,
+            "attempt": 7,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 100,
+            "attempt": 8,
+            "retry_after": null,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 100,
+            "attempt": 8,
+            "retry_after": 30,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 100,
+            "attempt": 8,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 100,
+            "attempt": 9,
+            "retry_after": null,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 100,
+            "attempt": 9,
+            "retry_after": 30,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 100,
+            "attempt": 9,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 100,
+            "attempt": 10,
+            "retry_after": null,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 100,
+            "attempt": 10,
+            "retry_after": 30,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 100,
+            "attempt": 10,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 500,
+            "attempt": 1,
+            "retry_after": null,
+            "delay": 60
+        },
+        {
+            "config": "no jitter",
+            "jitter": 500,
+            "attempt": 1,
+            "retry_after": 30,
+            "delay": 60
+        },
+        {
+            "config": "no jitter",
+            "jitter": 500,
+            "attempt": 1,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 500,
+            "attempt": 2,
+            "retry_after": null,
+            "delay": 240
+        },
+        {
+            "config": "no jitter",
+            "jitter": 500,
+            "attempt": 2,
+            "retry_after": 30,
+            "delay": 240
+        },
+        {
+            "config": "no jitter",
+            "jitter": 500,
+            "attempt": 2,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 500,
+            "attempt": 3,
+            "retry_after": null,
+            "delay": 960
+        },
+        {
+            "config": "no jitter",
+            "jitter": 500,
+            "attempt": 3,
+            "retry_after": 30,
+            "delay": 960
+        },
+        {
+            "config": "no jitter",
+            "jitter": 500,
+            "attempt": 3,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 500,
+            "attempt": 4,
+            "retry_after": null,
+            "delay": 3840
+        },
+        {
+            "config": "no jitter",
+            "jitter": 500,
+            "attempt": 4,
+            "retry_after": 30,
+            "delay": 3840
+        },
+        {
+            "config": "no jitter",
+            "jitter": 500,
+            "attempt": 4,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 500,
+            "attempt": 5,
+            "retry_after": null,
+            "delay": 15360
+        },
+        {
+            "config": "no jitter",
+            "jitter": 500,
+            "attempt": 5,
+            "retry_after": 30,
+            "delay": 15360
+        },
+        {
+            "config": "no jitter",
+            "jitter": 500,
+            "attempt": 5,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 500,
+            "attempt": 6,
+            "retry_after": null,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 500,
+            "attempt": 6,
+            "retry_after": 30,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 500,
+            "attempt": 6,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 500,
+            "attempt": 7,
+            "retry_after": null,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 500,
+            "attempt": 7,
+            "retry_after": 30,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 500,
+            "attempt": 7,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 500,
+            "attempt": 8,
+            "retry_after": null,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 500,
+            "attempt": 8,
+            "retry_after": 30,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 500,
+            "attempt": 8,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 500,
+            "attempt": 9,
+            "retry_after": null,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 500,
+            "attempt": 9,
+            "retry_after": 30,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 500,
+            "attempt": 9,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 500,
+            "attempt": 10,
+            "retry_after": null,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 500,
+            "attempt": 10,
+            "retry_after": 30,
+            "delay": 32400
+        },
+        {
+            "config": "no jitter",
+            "jitter": 500,
+            "attempt": 10,
+            "retry_after": 100000,
+            "delay": 86400
+        },
+        {
+            "config": "steep",
+            "jitter": -100,
+            "attempt": 1,
+            "retry_after": null,
+            "delay": 4
+        },
+        {
+            "config": "steep",
+            "jitter": -100,
+            "attempt": 1,
+            "retry_after": 30,
+            "delay": 30
+        },
+        {
+            "config": "steep",
+            "jitter": -100,
+            "attempt": 1,
+            "retry_after": 100000,
+            "delay": 600
+        },
+        {
+            "config": "steep",
+            "jitter": -100,
+            "attempt": 2,
+            "retry_after": null,
+            "delay": 45
+        },
+        {
+            "config": "steep",
+            "jitter": -100,
+            "attempt": 2,
+            "retry_after": 30,
+            "delay": 45
+        },
+        {
+            "config": "steep",
+            "jitter": -100,
+            "attempt": 2,
+            "retry_after": 100000,
+            "delay": 600
+        },
+        {
+            "config": "steep",
+            "jitter": -100,
+            "attempt": 3,
+            "retry_after": null,
+            "delay": 450
+        },
+        {
+            "config": "steep",
+            "jitter": -100,
+            "attempt": 3,
+            "retry_after": 30,
+            "delay": 450
+        },
+        {
+            "config": "steep",
+            "jitter": -100,
+            "attempt": 3,
+            "retry_after": 100000,
+            "delay": 600
+        },
+        {
+            "config": "steep",
+            "jitter": -100,
+            "attempt": 4,
+            "retry_after": null,
+            "delay": 3240
+        },
+        {
+            "config": "steep",
+            "jitter": -100,
+            "attempt": 4,
+            "retry_after": 30,
+            "delay": 3240
+        },
+        {
+            "config": "steep",
+            "jitter": -100,
+            "attempt": 4,
+            "retry_after": 100000,
+            "delay": 3240
+        },
+        {
+            "config": "steep",
+            "jitter": -100,
+            "attempt": 5,
+            "retry_after": null,
+            "delay": 3240
+        },
+        {
+            "config": "steep",
+            "jitter": -100,
+            "attempt": 5,
+            "retry_after": 30,
+            "delay": 3240
+        },
+        {
+            "config": "steep",
+            "jitter": -100,
+            "attempt": 5,
+            "retry_after": 100000,
+            "delay": 3240
+        },
+        {
+            "config": "steep",
+            "jitter": -100,
+            "attempt": 6,
+            "retry_after": null,
+            "delay": 3240
+        },
+        {
+            "config": "steep",
+            "jitter": -100,
+            "attempt": 6,
+            "retry_after": 30,
+            "delay": 3240
+        },
+        {
+            "config": "steep",
+            "jitter": -100,
+            "attempt": 6,
+            "retry_after": 100000,
+            "delay": 3240
+        },
+        {
+            "config": "steep",
+            "jitter": -100,
+            "attempt": 7,
+            "retry_after": null,
+            "delay": 3240
+        },
+        {
+            "config": "steep",
+            "jitter": -100,
+            "attempt": 7,
+            "retry_after": 30,
+            "delay": 3240
+        },
+        {
+            "config": "steep",
+            "jitter": -100,
+            "attempt": 7,
+            "retry_after": 100000,
+            "delay": 3240
+        },
+        {
+            "config": "steep",
+            "jitter": -100,
+            "attempt": 8,
+            "retry_after": null,
+            "delay": 3240
+        },
+        {
+            "config": "steep",
+            "jitter": -100,
+            "attempt": 8,
+            "retry_after": 30,
+            "delay": 3240
+        },
+        {
+            "config": "steep",
+            "jitter": -100,
+            "attempt": 8,
+            "retry_after": 100000,
+            "delay": 3240
+        },
+        {
+            "config": "steep",
+            "jitter": -100,
+            "attempt": 9,
+            "retry_after": null,
+            "delay": 3240
+        },
+        {
+            "config": "steep",
+            "jitter": -100,
+            "attempt": 9,
+            "retry_after": 30,
+            "delay": 3240
+        },
+        {
+            "config": "steep",
+            "jitter": -100,
+            "attempt": 9,
+            "retry_after": 100000,
+            "delay": 3240
+        },
+        {
+            "config": "steep",
+            "jitter": -100,
+            "attempt": 10,
+            "retry_after": null,
+            "delay": 3240
+        },
+        {
+            "config": "steep",
+            "jitter": -100,
+            "attempt": 10,
+            "retry_after": 30,
+            "delay": 3240
+        },
+        {
+            "config": "steep",
+            "jitter": -100,
+            "attempt": 10,
+            "retry_after": 100000,
+            "delay": 3240
+        },
+        {
+            "config": "steep",
+            "jitter": 0,
+            "attempt": 1,
+            "retry_after": null,
+            "delay": 5
+        },
+        {
+            "config": "steep",
+            "jitter": 0,
+            "attempt": 1,
+            "retry_after": 30,
+            "delay": 30
+        },
+        {
+            "config": "steep",
+            "jitter": 0,
+            "attempt": 1,
+            "retry_after": 100000,
+            "delay": 600
+        },
+        {
+            "config": "steep",
+            "jitter": 0,
+            "attempt": 2,
+            "retry_after": null,
+            "delay": 50
+        },
+        {
+            "config": "steep",
+            "jitter": 0,
+            "attempt": 2,
+            "retry_after": 30,
+            "delay": 50
+        },
+        {
+            "config": "steep",
+            "jitter": 0,
+            "attempt": 2,
+            "retry_after": 100000,
+            "delay": 600
+        },
+        {
+            "config": "steep",
+            "jitter": 0,
+            "attempt": 3,
+            "retry_after": null,
+            "delay": 500
+        },
+        {
+            "config": "steep",
+            "jitter": 0,
+            "attempt": 3,
+            "retry_after": 30,
+            "delay": 500
+        },
+        {
+            "config": "steep",
+            "jitter": 0,
+            "attempt": 3,
+            "retry_after": 100000,
+            "delay": 600
+        },
+        {
+            "config": "steep",
+            "jitter": 0,
+            "attempt": 4,
+            "retry_after": null,
+            "delay": 3600
+        },
+        {
+            "config": "steep",
+            "jitter": 0,
+            "attempt": 4,
+            "retry_after": 30,
+            "delay": 3600
+        },
+        {
+            "config": "steep",
+            "jitter": 0,
+            "attempt": 4,
+            "retry_after": 100000,
+            "delay": 3600
+        },
+        {
+            "config": "steep",
+            "jitter": 0,
+            "attempt": 5,
+            "retry_after": null,
+            "delay": 3600
+        },
+        {
+            "config": "steep",
+            "jitter": 0,
+            "attempt": 5,
+            "retry_after": 30,
+            "delay": 3600
+        },
+        {
+            "config": "steep",
+            "jitter": 0,
+            "attempt": 5,
+            "retry_after": 100000,
+            "delay": 3600
+        },
+        {
+            "config": "steep",
+            "jitter": 0,
+            "attempt": 6,
+            "retry_after": null,
+            "delay": 3600
+        },
+        {
+            "config": "steep",
+            "jitter": 0,
+            "attempt": 6,
+            "retry_after": 30,
+            "delay": 3600
+        },
+        {
+            "config": "steep",
+            "jitter": 0,
+            "attempt": 6,
+            "retry_after": 100000,
+            "delay": 3600
+        },
+        {
+            "config": "steep",
+            "jitter": 0,
+            "attempt": 7,
+            "retry_after": null,
+            "delay": 3600
+        },
+        {
+            "config": "steep",
+            "jitter": 0,
+            "attempt": 7,
+            "retry_after": 30,
+            "delay": 3600
+        },
+        {
+            "config": "steep",
+            "jitter": 0,
+            "attempt": 7,
+            "retry_after": 100000,
+            "delay": 3600
+        },
+        {
+            "config": "steep",
+            "jitter": 0,
+            "attempt": 8,
+            "retry_after": null,
+            "delay": 3600
+        },
+        {
+            "config": "steep",
+            "jitter": 0,
+            "attempt": 8,
+            "retry_after": 30,
+            "delay": 3600
+        },
+        {
+            "config": "steep",
+            "jitter": 0,
+            "attempt": 8,
+            "retry_after": 100000,
+            "delay": 3600
+        },
+        {
+            "config": "steep",
+            "jitter": 0,
+            "attempt": 9,
+            "retry_after": null,
+            "delay": 3600
+        },
+        {
+            "config": "steep",
+            "jitter": 0,
+            "attempt": 9,
+            "retry_after": 30,
+            "delay": 3600
+        },
+        {
+            "config": "steep",
+            "jitter": 0,
+            "attempt": 9,
+            "retry_after": 100000,
+            "delay": 3600
+        },
+        {
+            "config": "steep",
+            "jitter": 0,
+            "attempt": 10,
+            "retry_after": null,
+            "delay": 3600
+        },
+        {
+            "config": "steep",
+            "jitter": 0,
+            "attempt": 10,
+            "retry_after": 30,
+            "delay": 3600
+        },
+        {
+            "config": "steep",
+            "jitter": 0,
+            "attempt": 10,
+            "retry_after": 100000,
+            "delay": 3600
+        },
+        {
+            "config": "steep",
+            "jitter": 37,
+            "attempt": 1,
+            "retry_after": null,
+            "delay": 5
+        },
+        {
+            "config": "steep",
+            "jitter": 37,
+            "attempt": 1,
+            "retry_after": 30,
+            "delay": 30
+        },
+        {
+            "config": "steep",
+            "jitter": 37,
+            "attempt": 1,
+            "retry_after": 100000,
+            "delay": 600
+        },
+        {
+            "config": "steep",
+            "jitter": 37,
+            "attempt": 2,
+            "retry_after": null,
+            "delay": 51
+        },
+        {
+            "config": "steep",
+            "jitter": 37,
+            "attempt": 2,
+            "retry_after": 30,
+            "delay": 51
+        },
+        {
+            "config": "steep",
+            "jitter": 37,
+            "attempt": 2,
+            "retry_after": 100000,
+            "delay": 600
+        },
+        {
+            "config": "steep",
+            "jitter": 37,
+            "attempt": 3,
+            "retry_after": null,
+            "delay": 518
+        },
+        {
+            "config": "steep",
+            "jitter": 37,
+            "attempt": 3,
+            "retry_after": 30,
+            "delay": 518
+        },
+        {
+            "config": "steep",
+            "jitter": 37,
+            "attempt": 3,
+            "retry_after": 100000,
+            "delay": 600
+        },
+        {
+            "config": "steep",
+            "jitter": 37,
+            "attempt": 4,
+            "retry_after": null,
+            "delay": 3733
+        },
+        {
+            "config": "steep",
+            "jitter": 37,
+            "attempt": 4,
+            "retry_after": 30,
+            "delay": 3733
+        },
+        {
+            "config": "steep",
+            "jitter": 37,
+            "attempt": 4,
+            "retry_after": 100000,
+            "delay": 3733
+        },
+        {
+            "config": "steep",
+            "jitter": 37,
+            "attempt": 5,
+            "retry_after": null,
+            "delay": 3733
+        },
+        {
+            "config": "steep",
+            "jitter": 37,
+            "attempt": 5,
+            "retry_after": 30,
+            "delay": 3733
+        },
+        {
+            "config": "steep",
+            "jitter": 37,
+            "attempt": 5,
+            "retry_after": 100000,
+            "delay": 3733
+        },
+        {
+            "config": "steep",
+            "jitter": 37,
+            "attempt": 6,
+            "retry_after": null,
+            "delay": 3733
+        },
+        {
+            "config": "steep",
+            "jitter": 37,
+            "attempt": 6,
+            "retry_after": 30,
+            "delay": 3733
+        },
+        {
+            "config": "steep",
+            "jitter": 37,
+            "attempt": 6,
+            "retry_after": 100000,
+            "delay": 3733
+        },
+        {
+            "config": "steep",
+            "jitter": 37,
+            "attempt": 7,
+            "retry_after": null,
+            "delay": 3733
+        },
+        {
+            "config": "steep",
+            "jitter": 37,
+            "attempt": 7,
+            "retry_after": 30,
+            "delay": 3733
+        },
+        {
+            "config": "steep",
+            "jitter": 37,
+            "attempt": 7,
+            "retry_after": 100000,
+            "delay": 3733
+        },
+        {
+            "config": "steep",
+            "jitter": 37,
+            "attempt": 8,
+            "retry_after": null,
+            "delay": 3733
+        },
+        {
+            "config": "steep",
+            "jitter": 37,
+            "attempt": 8,
+            "retry_after": 30,
+            "delay": 3733
+        },
+        {
+            "config": "steep",
+            "jitter": 37,
+            "attempt": 8,
+            "retry_after": 100000,
+            "delay": 3733
+        },
+        {
+            "config": "steep",
+            "jitter": 37,
+            "attempt": 9,
+            "retry_after": null,
+            "delay": 3733
+        },
+        {
+            "config": "steep",
+            "jitter": 37,
+            "attempt": 9,
+            "retry_after": 30,
+            "delay": 3733
+        },
+        {
+            "config": "steep",
+            "jitter": 37,
+            "attempt": 9,
+            "retry_after": 100000,
+            "delay": 3733
+        },
+        {
+            "config": "steep",
+            "jitter": 37,
+            "attempt": 10,
+            "retry_after": null,
+            "delay": 3733
+        },
+        {
+            "config": "steep",
+            "jitter": 37,
+            "attempt": 10,
+            "retry_after": 30,
+            "delay": 3733
+        },
+        {
+            "config": "steep",
+            "jitter": 37,
+            "attempt": 10,
+            "retry_after": 100000,
+            "delay": 3733
+        },
+        {
+            "config": "steep",
+            "jitter": 100,
+            "attempt": 1,
+            "retry_after": null,
+            "delay": 5
+        },
+        {
+            "config": "steep",
+            "jitter": 100,
+            "attempt": 1,
+            "retry_after": 30,
+            "delay": 30
+        },
+        {
+            "config": "steep",
+            "jitter": 100,
+            "attempt": 1,
+            "retry_after": 100000,
+            "delay": 600
+        },
+        {
+            "config": "steep",
+            "jitter": 100,
+            "attempt": 2,
+            "retry_after": null,
+            "delay": 55
+        },
+        {
+            "config": "steep",
+            "jitter": 100,
+            "attempt": 2,
+            "retry_after": 30,
+            "delay": 55
+        },
+        {
+            "config": "steep",
+            "jitter": 100,
+            "attempt": 2,
+            "retry_after": 100000,
+            "delay": 600
+        },
+        {
+            "config": "steep",
+            "jitter": 100,
+            "attempt": 3,
+            "retry_after": null,
+            "delay": 550
+        },
+        {
+            "config": "steep",
+            "jitter": 100,
+            "attempt": 3,
+            "retry_after": 30,
+            "delay": 550
+        },
+        {
+            "config": "steep",
+            "jitter": 100,
+            "attempt": 3,
+            "retry_after": 100000,
+            "delay": 600
+        },
+        {
+            "config": "steep",
+            "jitter": 100,
+            "attempt": 4,
+            "retry_after": null,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 100,
+            "attempt": 4,
+            "retry_after": 30,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 100,
+            "attempt": 4,
+            "retry_after": 100000,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 100,
+            "attempt": 5,
+            "retry_after": null,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 100,
+            "attempt": 5,
+            "retry_after": 30,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 100,
+            "attempt": 5,
+            "retry_after": 100000,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 100,
+            "attempt": 6,
+            "retry_after": null,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 100,
+            "attempt": 6,
+            "retry_after": 30,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 100,
+            "attempt": 6,
+            "retry_after": 100000,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 100,
+            "attempt": 7,
+            "retry_after": null,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 100,
+            "attempt": 7,
+            "retry_after": 30,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 100,
+            "attempt": 7,
+            "retry_after": 100000,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 100,
+            "attempt": 8,
+            "retry_after": null,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 100,
+            "attempt": 8,
+            "retry_after": 30,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 100,
+            "attempt": 8,
+            "retry_after": 100000,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 100,
+            "attempt": 9,
+            "retry_after": null,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 100,
+            "attempt": 9,
+            "retry_after": 30,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 100,
+            "attempt": 9,
+            "retry_after": 100000,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 100,
+            "attempt": 10,
+            "retry_after": null,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 100,
+            "attempt": 10,
+            "retry_after": 30,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 100,
+            "attempt": 10,
+            "retry_after": 100000,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 500,
+            "attempt": 1,
+            "retry_after": null,
+            "delay": 5
+        },
+        {
+            "config": "steep",
+            "jitter": 500,
+            "attempt": 1,
+            "retry_after": 30,
+            "delay": 30
+        },
+        {
+            "config": "steep",
+            "jitter": 500,
+            "attempt": 1,
+            "retry_after": 100000,
+            "delay": 600
+        },
+        {
+            "config": "steep",
+            "jitter": 500,
+            "attempt": 2,
+            "retry_after": null,
+            "delay": 55
+        },
+        {
+            "config": "steep",
+            "jitter": 500,
+            "attempt": 2,
+            "retry_after": 30,
+            "delay": 55
+        },
+        {
+            "config": "steep",
+            "jitter": 500,
+            "attempt": 2,
+            "retry_after": 100000,
+            "delay": 600
+        },
+        {
+            "config": "steep",
+            "jitter": 500,
+            "attempt": 3,
+            "retry_after": null,
+            "delay": 550
+        },
+        {
+            "config": "steep",
+            "jitter": 500,
+            "attempt": 3,
+            "retry_after": 30,
+            "delay": 550
+        },
+        {
+            "config": "steep",
+            "jitter": 500,
+            "attempt": 3,
+            "retry_after": 100000,
+            "delay": 600
+        },
+        {
+            "config": "steep",
+            "jitter": 500,
+            "attempt": 4,
+            "retry_after": null,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 500,
+            "attempt": 4,
+            "retry_after": 30,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 500,
+            "attempt": 4,
+            "retry_after": 100000,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 500,
+            "attempt": 5,
+            "retry_after": null,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 500,
+            "attempt": 5,
+            "retry_after": 30,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 500,
+            "attempt": 5,
+            "retry_after": 100000,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 500,
+            "attempt": 6,
+            "retry_after": null,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 500,
+            "attempt": 6,
+            "retry_after": 30,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 500,
+            "attempt": 6,
+            "retry_after": 100000,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 500,
+            "attempt": 7,
+            "retry_after": null,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 500,
+            "attempt": 7,
+            "retry_after": 30,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 500,
+            "attempt": 7,
+            "retry_after": 100000,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 500,
+            "attempt": 8,
+            "retry_after": null,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 500,
+            "attempt": 8,
+            "retry_after": 30,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 500,
+            "attempt": 8,
+            "retry_after": 100000,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 500,
+            "attempt": 9,
+            "retry_after": null,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 500,
+            "attempt": 9,
+            "retry_after": 30,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 500,
+            "attempt": 9,
+            "retry_after": 100000,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 500,
+            "attempt": 10,
+            "retry_after": null,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 500,
+            "attempt": 10,
+            "retry_after": 30,
+            "delay": 3960
+        },
+        {
+            "config": "steep",
+            "jitter": 500,
+            "attempt": 10,
+            "retry_after": 100000,
+            "delay": 3960
+        }
+    ]
+}

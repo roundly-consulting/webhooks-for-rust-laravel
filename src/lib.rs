@@ -1,39 +1,72 @@
-//! Package Template for Laravel Rust.
+//! Signed inbound and outbound webhooks for Laravel Rust, the twin of `webhooks-for-laravel`.
+//!
+//! - **Inbound**: per-endpoint URLs (`POST /webhooks/{key}`) verified with Standard Webhooks
+//!   HMAC or RFC 9421 HTTP message signatures, deduplicated, stored and handed to your handler
+//!   on the queue.
+//! - **Outbound**: signed deliveries to your customers' endpoints, through the SSRF guard on
+//!   every attempt and redirect, rate-limited per endpoint, retried with backoff.
 //!
 //! The public API comes in three layers that run the same code:
 //!
-//! - [`package_template()`]: the facade stand-in, resolving the [`PackageTemplateApi`] contract
-//!   from the container (a test can swap in [`PackageTemplateFake`]);
-//! - [`PackageTemplateManager`]: the contract's implementation, for dependency injection;
+//! - [`webhooks()`]: the facade stand-in, resolving the [`WebhooksApi`] contract from the
+//!   container (a test can swap in [`WebhooksFake`]);
+//! - [`WebhooksManager`]: the contract's implementation, for dependency injection;
 //! - [`actions`]: the use cases themselves.
 //!
-//! Register [`PackageTemplateServiceProvider`] in your application:
+//! Register [`WebhooksServiceProvider`] in your application:
 //!
-//! ```ignore
-//! Application::configure().with_providers(|providers| {
-//!     providers.add(package_template_for_rust_laravel::PackageTemplateServiceProvider);
+//! ```no_run
+//! use http_client_rate_limits_for_rust_laravel::HttpClientRateLimitsServiceProvider;
+//! use safe_fetch_for_rust_laravel::SafeFetchServiceProvider;
+//! use sentinel_for_rust_laravel::SentinelServiceProvider;
+//!
+//! laravel::Application::configure().with_providers(|providers| {
+//!     providers.add(SentinelServiceProvider);
+//!     providers.add(HttpClientRateLimitsServiceProvider);
+//!     providers.add(SafeFetchServiceProvider);
+//!     providers.add(webhooks_for_rust_laravel::WebhooksServiceProvider);
 //! });
 //! ```
 
-use laravel::container::Inject;
-
+mod accessors;
 pub mod actions;
+mod commands;
 mod config;
 mod contract;
+pub mod data;
+mod doctor;
+pub mod enums;
+mod error;
+pub mod events;
 mod fake;
+#[cfg(test)]
+mod golden_tests;
+pub mod handlers;
+pub mod http;
+mod jobs;
+mod listener;
 mod manager;
+pub mod models;
 mod provider;
+pub mod resources;
+pub mod sanitizer;
+pub mod schemes;
+mod support;
+pub mod testing;
+mod traits;
 
-pub use config::PackageTemplateConfig;
-pub use contract::PackageTemplateApi;
-pub use fake::PackageTemplateFake;
-pub use manager::PackageTemplateManager;
-pub use provider::PackageTemplateServiceProvider;
+pub use accessors::{InboundWebhooks, OutboundWebhooks, OwnerWebhooks};
+pub use config::WebhooksConfig;
+pub use contract::{WebhooksApi, webhooks};
+pub use error::WebhooksError;
+pub use fake::{AnyEndpoint, RecordedBroadcast, Sent, SentWebhook, WebhooksFake};
+pub use jobs::{DeliverWebhook, HandlerTimedOut, ProcessInboundDelivery};
+pub use listener::{BroadcastsAsWebhook, broadcast_as_webhook};
+pub use manager::WebhooksManager;
+/// Re-exported for custom signature schemes (`#[async_trait] impl SignatureScheme for …`).
+pub use package_toolkit_for_rust_laravel::async_trait;
+pub use provider::WebhooksServiceProvider;
+pub use traits::HasWebhooks;
 
-/// The translation namespace: `package-template::messages.greeting`.
-pub const NAMESPACE: &str = "package-template";
-
-/// The package's API, as registered in the container: the manager, or a fake in tests.
-pub async fn package_template() -> laravel::Result<Inject<dyn PackageTemplateApi>> {
-    laravel::resolve::<dyn PackageTemplateApi>().await
-}
+/// The translation namespace: `webhooks::problems.not_found`.
+pub const NAMESPACE: &str = "webhooks";

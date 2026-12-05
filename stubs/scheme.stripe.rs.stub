@@ -1,0 +1,89 @@
+//! A Stripe-format webhook signature scheme (`laravel webhooks:make-scheme stripe`).
+//!
+//! Register it in a service provider's `boot()`:
+//! `webhooks_for_rust_laravel::schemes::schemes().extend("stripe", {{ class }})?;`
+
+use webhooks_for_rust_laravel::async_trait;
+use webhooks_for_rust_laravel::enums::{RejectionReason, SecretEncoding};
+use webhooks_for_rust_laravel::schemes::{
+    EndpointSecrets, IncomingWebhook, OutgoingWebhook, SignatureHeaders, SignatureScheme, VerifiedWebhook, hex,
+};
+use webhooks_for_rust_laravel::WebhooksError;
+
+/// The most `v1=` entries checked, and the longest header: each entry costs a MAC per secret.
+const MAX_ENTRIES: usize = 8;
+const MAX_HEADER_BYTES: usize = 4096;
+
+/// Stripe's `Stripe-Signature: t=<unix>,v1=<hex HMAC of "t.body">`.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct {{ class }};
+
+#[async_trait]
+impl SignatureScheme for {{ class }} {
+    async fn verify(&self, request: &IncomingWebhook, secrets: &EndpointSecrets) -> Result<VerifiedWebhook, WebhooksError> {
+        let invalid = || WebhooksError::rejected(RejectionReason::InvalidSignature);
+        let header = request
+            .header("stripe-signature")
+            .ok_or(WebhooksError::rejected(RejectionReason::MissingSignature))?;
+        if header.len() > MAX_HEADER_BYTES {
+            return Err(invalid());
+        }
+        let mut timestamp = None;
+        let mut entries = Vec::new();
+        for part in header.split(',') {
+            let (key, value) = part.split_once('=').unwrap_or((part, ""));
+            match key {
+                "t" if timestamp.is_none() => timestamp = Some(value),
+                "v1" => entries.push(value),
+                _ => {}
+            }
+        }
+        let timestamp = timestamp.unwrap_or_default();
+        if timestamp.is_empty() || timestamp.len() > 12 || !timestamp.bytes().all(|byte| byte.is_ascii_digit()) {
+            return Err(WebhooksError::rejected(RejectionReason::InvalidTimestamp));
+        }
+        let seconds: i64 = timestamp.parse().map_err(|_| WebhooksError::rejected(RejectionReason::InvalidTimestamp))?;
+        if (request.received_at.as_second() - seconds).abs() > request.tolerance_seconds {
+            return Err(WebhooksError::rejected(RejectionReason::StaleTimestamp));
+        }
+        if entries.len() > MAX_ENTRIES {
+            return Err(invalid());
+        }
+        let mut signed = format!("{timestamp}.").into_bytes();
+        signed.extend_from_slice(&request.body);
+        for entry in entries {
+            let Some(mac) = hex::decode(entry) else { continue };
+            if let Some(slot) = secrets.matches(&signed, &mac, SecretEncoding::Raw) {
+                let event: Option<serde_json::Value> = serde_json::from_slice(&request.body).ok();
+                let id = event
+                    .as_ref()
+                    .and_then(|event| event.get("id"))
+                    .and_then(serde_json::Value::as_str)
+                    .map(str::to_owned);
+                let signed_id = id.is_some();
+                let at = laravel::time::Timestamp::from_second(seconds).ok();
+                // Signed only when the body carries it; without one the id is an unsigned header.
+                return Ok(VerifiedWebhook::new(id, at, None, signed_id, slot));
+            }
+        }
+        Err(invalid())
+    }
+
+    fn can_sign(&self) -> bool {
+        true
+    }
+
+    fn sign(&self, message: &OutgoingWebhook, secrets: &EndpointSecrets) -> Result<SignatureHeaders, WebhooksError> {
+        let timestamp = message.timestamp.as_second().to_string();
+        let mut signed = format!("{timestamp}.").into_bytes();
+        signed.extend_from_slice(message.body.as_bytes());
+        let entries: Vec<String> = secrets
+            .sign(&signed, SecretEncoding::Raw)
+            .iter()
+            .map(|mac| format!("v1={}", hex::encode(mac)))
+            .collect();
+        Ok(SignatureHeaders {
+            headers: vec![("Stripe-Signature".to_owned(), format!("t={timestamp},{}", entries.join(",")))],
+        })
+    }
+}

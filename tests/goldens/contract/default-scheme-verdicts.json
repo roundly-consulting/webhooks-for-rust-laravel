@@ -1,0 +1,290 @@
+{
+    "now": 1794139200,
+    "tolerance": 300,
+    "secrets": [
+        "whsec_ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8=",
+        "whsec_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    ],
+    "body": "{\"type\":\"invoice.paid\",\"timestamp\":\"2026-11-08T12:00:00Z\",\"data\":{\"invoice\":42}}",
+    "signed_headers": {
+        "webhook-id": "msg_01JCDEF0000000000000000000",
+        "webhook-timestamp": "1794139200",
+        "webhook-signature": "v1,Nwl36Rvbn1xO29I4VEpYVwe7HJ3vZuLKGz6KoEVZDFI= v1,dBcYxACDimm+8xx9Ykx71LVUgk5H4STQXxAUHZ5xcNk="
+    },
+    "vectors": [
+        {
+            "name": "current secret",
+            "headers": {
+                "webhook-id": "msg_01JCDEF0000000000000000000",
+                "webhook-timestamp": "1794139200",
+                "webhook-signature": "v1,Nwl36Rvbn1xO29I4VEpYVwe7HJ3vZuLKGz6KoEVZDFI="
+            },
+            "expected": {
+                "id": "msg_01JCDEF0000000000000000000",
+                "timestamp": 1794139200,
+                "id_signed": true,
+                "slot": "current"
+            }
+        },
+        {
+            "name": "previous secret",
+            "headers": {
+                "webhook-id": "msg_01JCDEF0000000000000000000",
+                "webhook-timestamp": "1794139200",
+                "webhook-signature": "v1,dBcYxACDimm+8xx9Ykx71LVUgk5H4STQXxAUHZ5xcNk="
+            },
+            "expected": {
+                "id": "msg_01JCDEF0000000000000000000",
+                "timestamp": 1794139200,
+                "id_signed": true,
+                "slot": "previous"
+            }
+        },
+        {
+            "name": "both secrets",
+            "headers": {
+                "webhook-id": "msg_01JCDEF0000000000000000000",
+                "webhook-timestamp": "1794139200",
+                "webhook-signature": "v1,Nwl36Rvbn1xO29I4VEpYVwe7HJ3vZuLKGz6KoEVZDFI= v1,dBcYxACDimm+8xx9Ykx71LVUgk5H4STQXxAUHZ5xcNk="
+            },
+            "expected": {
+                "id": "msg_01JCDEF0000000000000000000",
+                "timestamp": 1794139200,
+                "id_signed": true,
+                "slot": "current"
+            }
+        },
+        {
+            "name": "missing signature",
+            "headers": {
+                "webhook-id": "msg_01JCDEF0000000000000000000",
+                "webhook-timestamp": "1794139200"
+            },
+            "expected": {
+                "reason": "missing_signature"
+            }
+        },
+        {
+            "name": "blank signature",
+            "headers": {
+                "webhook-id": "msg_01JCDEF0000000000000000000",
+                "webhook-timestamp": "1794139200",
+                "webhook-signature": "   "
+            },
+            "expected": {
+                "reason": "missing_signature"
+            }
+        },
+        {
+            "name": "missing timestamp",
+            "headers": {
+                "webhook-id": "msg_01JCDEF0000000000000000000",
+                "webhook-signature": "v1,Nwl36Rvbn1xO29I4VEpYVwe7HJ3vZuLKGz6KoEVZDFI="
+            },
+            "expected": {
+                "reason": "missing_timestamp"
+            }
+        },
+        {
+            "name": "empty timestamp",
+            "headers": {
+                "webhook-id": "msg_01JCDEF0000000000000000000",
+                "webhook-timestamp": "",
+                "webhook-signature": "v1,Nwl36Rvbn1xO29I4VEpYVwe7HJ3vZuLKGz6KoEVZDFI="
+            },
+            "expected": {
+                "reason": "missing_timestamp"
+            }
+        },
+        {
+            "name": "missing id",
+            "headers": {
+                "webhook-timestamp": "1794139200",
+                "webhook-signature": "v1,Nwl36Rvbn1xO29I4VEpYVwe7HJ3vZuLKGz6KoEVZDFI="
+            },
+            "expected": {
+                "reason": "missing_id"
+            }
+        },
+        {
+            "name": "letters in the timestamp",
+            "headers": {
+                "webhook-id": "msg_01JCDEF0000000000000000000",
+                "webhook-timestamp": "17941392OO",
+                "webhook-signature": "v1,Nwl36Rvbn1xO29I4VEpYVwe7HJ3vZuLKGz6KoEVZDFI="
+            },
+            "expected": {
+                "reason": "invalid_timestamp"
+            }
+        },
+        {
+            "name": "thirteen digit timestamp",
+            "headers": {
+                "webhook-id": "msg_01JCDEF0000000000000000000",
+                "webhook-timestamp": "1794139200000",
+                "webhook-signature": "v1,Nwl36Rvbn1xO29I4VEpYVwe7HJ3vZuLKGz6KoEVZDFI="
+            },
+            "expected": {
+                "reason": "invalid_timestamp"
+            }
+        },
+        {
+            "name": "signed timestamp past the tolerance",
+            "headers": {
+                "webhook-id": "msg_01JCDEF0000000000000000000",
+                "webhook-timestamp": "1794138899",
+                "webhook-signature": "v1,qk7MQvrS4aTXyllM1wJufete4oNu2+vfd1370bet/I0="
+            },
+            "expected": {
+                "reason": "stale_timestamp"
+            }
+        },
+        {
+            "name": "signed timestamp at the tolerance",
+            "headers": {
+                "webhook-id": "msg_01JCDEF0000000000000000000",
+                "webhook-timestamp": "1794138900",
+                "webhook-signature": "v1,7sUDSGK1/8E3jC3VdanPoiKAByU+VRZoYD6/r0UmDVo="
+            },
+            "expected": {
+                "id": "msg_01JCDEF0000000000000000000",
+                "timestamp": 1794138900,
+                "id_signed": true,
+                "slot": "current"
+            }
+        },
+        {
+            "name": "signed timestamp ahead within the tolerance",
+            "headers": {
+                "webhook-id": "msg_01JCDEF0000000000000000000",
+                "webhook-timestamp": "1794139500",
+                "webhook-signature": "v1,DCXr4j4eAxhu2S+Byn9ccIt4TwJ7gbunA75c7gq2t/w="
+            },
+            "expected": {
+                "id": "msg_01JCDEF0000000000000000000",
+                "timestamp": 1794139500,
+                "id_signed": true,
+                "slot": "current"
+            }
+        },
+        {
+            "name": "id with a space",
+            "headers": {
+                "webhook-id": "msg 1",
+                "webhook-timestamp": "1794139200",
+                "webhook-signature": "v1,Nwl36Rvbn1xO29I4VEpYVwe7HJ3vZuLKGz6KoEVZDFI="
+            },
+            "expected": {
+                "reason": "invalid_signature"
+            }
+        },
+        {
+            "name": "id of 256 characters",
+            "headers": {
+                "webhook-id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "webhook-timestamp": "1794139200",
+                "webhook-signature": "v1,Nwl36Rvbn1xO29I4VEpYVwe7HJ3vZuLKGz6KoEVZDFI="
+            },
+            "expected": {
+                "reason": "invalid_signature"
+            }
+        },
+        {
+            "name": "oversized signature header",
+            "headers": {
+                "webhook-id": "msg_01JCDEF0000000000000000000",
+                "webhook-timestamp": "1794139200",
+                "webhook-signature": "v1,Nwl36Rvbn1xO29I4VEpYVwe7HJ3vZuLKGz6KoEVZDFI=                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 "
+            },
+            "expected": {
+                "reason": "invalid_signature"
+            }
+        },
+        {
+            "name": "nine entries",
+            "headers": {
+                "webhook-id": "msg_01JCDEF0000000000000000000",
+                "webhook-timestamp": "1794139200",
+                "webhook-signature": "v1,AAAA v1,AAAA v1,AAAA v1,AAAA v1,AAAA v1,AAAA v1,AAAA v1,AAAA v1,Nwl36Rvbn1xO29I4VEpYVwe7HJ3vZuLKGz6KoEVZDFI="
+            },
+            "expected": {
+                "reason": "invalid_signature"
+            }
+        },
+        {
+            "name": "eight entries",
+            "headers": {
+                "webhook-id": "msg_01JCDEF0000000000000000000",
+                "webhook-timestamp": "1794139200",
+                "webhook-signature": "v1,AAAA v1,AAAA v1,AAAA v1,AAAA v1,AAAA v1,AAAA v1,AAAA v1,Nwl36Rvbn1xO29I4VEpYVwe7HJ3vZuLKGz6KoEVZDFI="
+            },
+            "expected": {
+                "id": "msg_01JCDEF0000000000000000000",
+                "timestamp": 1794139200,
+                "id_signed": true,
+                "slot": "current"
+            }
+        },
+        {
+            "name": "unknown versions only",
+            "headers": {
+                "webhook-id": "msg_01JCDEF0000000000000000000",
+                "webhook-timestamp": "1794139200",
+                "webhook-signature": "v2,Nwl36Rvbn1xO29I4VEpYVwe7HJ3vZuLKGz6KoEVZDFI="
+            },
+            "expected": {
+                "reason": "invalid_signature"
+            }
+        },
+        {
+            "name": "bad base64 before a good entry",
+            "headers": {
+                "webhook-id": "msg_01JCDEF0000000000000000000",
+                "webhook-timestamp": "1794139200",
+                "webhook-signature": "v1,!!!! v1,Nwl36Rvbn1xO29I4VEpYVwe7HJ3vZuLKGz6KoEVZDFI="
+            },
+            "expected": {
+                "id": "msg_01JCDEF0000000000000000000",
+                "timestamp": 1794139200,
+                "id_signed": true,
+                "slot": "current"
+            }
+        },
+        {
+            "name": "tampered mac",
+            "headers": {
+                "webhook-id": "msg_01JCDEF0000000000000000000",
+                "webhook-timestamp": "1794139200",
+                "webhook-signature": "v1,AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+            },
+            "expected": {
+                "reason": "invalid_signature"
+            }
+        },
+        {
+            "name": "extra spaces between entries",
+            "headers": {
+                "webhook-id": "msg_01JCDEF0000000000000000000",
+                "webhook-timestamp": "1794139200",
+                "webhook-signature": "  v1,AAAA    v1,dBcYxACDimm+8xx9Ykx71LVUgk5H4STQXxAUHZ5xcNk=  "
+            },
+            "expected": {
+                "id": "msg_01JCDEF0000000000000000000",
+                "timestamp": 1794139200,
+                "id_signed": true,
+                "slot": "previous"
+            }
+        },
+        {
+            "name": "unpadded base64",
+            "headers": {
+                "webhook-id": "msg_01JCDEF0000000000000000000",
+                "webhook-timestamp": "1794139200",
+                "webhook-signature": "v1,Nwl36Rvbn1xO29I4VEpYVwe7HJ3vZuLKGz6KoEVZDFI"
+            },
+            "expected": {
+                "reason": "invalid_signature"
+            }
+        }
+    ]
+}

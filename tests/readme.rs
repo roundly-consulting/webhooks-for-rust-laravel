@@ -1,62 +1,52 @@
 //! The README's usage example, run as written.
 
-use std::sync::Arc;
+mod common;
 
+use laravel::queue;
 use laravel::testing::prelude::*;
-use package_template_for_rust_laravel::{
-    PackageTemplateApi, PackageTemplateFake, PackageTemplateServiceProvider, package_template,
-};
-use package_toolkit_for_rust_laravel::locale;
+use serde_json::json;
+use webhooks_for_rust_laravel::data::{CreateInboundEndpoint, CreateOutboundEndpoint};
+use webhooks_for_rust_laravel::handlers::handlers;
+use webhooks_for_rust_laravel::models::OutboundDelivery;
+use webhooks_for_rust_laravel::{DeliverWebhook, HasWebhooks, webhooks};
 
-fn create() -> Application {
-    testing_for_rust_laravel::app::configure(env!("CARGO_MANIFEST_DIR"), PackageTemplateServiceProvider).create()
-}
-
-fn create_repeating() -> Application {
-    testing_for_rust_laravel::app::configure(env!("CARGO_MANIFEST_DIR"), PackageTemplateServiceProvider)
-        .with_envs([("PACKAGE_TEMPLATE_REPEAT", "2")])
-        .create()
-}
-
-#[laravel::test(app = create)]
+#[laravel::test(app = common::create)]
 async fn the_readme_example_works(app: Application) -> laravel::Result<()> {
-    let _ = &app;
-    assert_eq!(package_template().await?.greet("Ada").await?, "Hello, Ada!");
+    common::example_dns(&app);
+    let queue = queue::fake();
+    let team = common::team("Acme").await?;
 
-    locale::set("sk");
-    assert_eq!(package_template().await?.greet("Ada").await?, "Ahoj, Ada!");
+    handlers().register_fn("billing", |webhook| async move {
+        if webhook.event_type.as_deref() == Some("invoice.paid") {
+            // …
+        }
+        Ok(())
+    })?;
+
+    let inbound = webhooks()
+        .await?
+        .for_owner(team.webhook_owner())
+        .inbound()
+        .create(CreateInboundEndpoint::new().handler("billing"))
+        .await?;
+    assert!(inbound.url.starts_with("http://localhost/webhooks/"));
+    assert_eq!(inbound.url.len(), "http://localhost/webhooks/".len() + 32);
+    assert!(inbound.secret.starts_with("whsec_"));
+
+    let outbound = webhooks()
+        .await?
+        .for_owner(team.webhook_owner())
+        .outbound()
+        .create(CreateOutboundEndpoint::new("https://hooks.example.com/in").events(["invoice.*"]))
+        .await?;
+    assert!(outbound.secret.starts_with("whsec_"));
+
+    webhooks()
+        .await?
+        .outbound()
+        .send(&outbound.endpoint, "invoice.paid", json!({"invoice": 42}), None)
+        .await?;
+    assert_eq!(OutboundDelivery::query().count().await?, 1);
+    queue.assert_pushed::<DeliverWebhook>();
     Ok(())
-}
-
-#[laravel::test(app = create_repeating)]
-async fn the_greeting_repeats_as_configured(app: Application) -> laravel::Result<()> {
-    let _ = &app;
-    assert_eq!(package_template().await?.greet("Ada").await?, "Hello, Ada! Hello, Ada!");
-    Ok(())
-}
-
-#[laravel::test(app = create)]
-async fn the_fake_records_calls(app: Application) -> laravel::Result<()> {
-    let fake = Arc::new(PackageTemplateFake::default());
-    app.swap_as(fake.clone() as Arc<dyn PackageTemplateApi>);
-    fake.assert_nothing_greeted();
-
-    assert_eq!(package_template().await?.greet("Ada").await?, "greeted Ada");
-    fake.assert_greeted("Ada");
-    assert_eq!(fake.greeted(), vec!["Ada".to_owned()]);
-    Ok(())
-}
-
-#[test]
-#[should_panic(expected = "wasn't greeted")]
-fn the_fake_fails_on_a_missing_call() {
-    PackageTemplateFake::default().assert_greeted("Ada");
-}
-
-#[test]
-#[should_panic(expected = "PACKAGE_TEMPLATE_REPEAT")]
-fn an_out_of_range_setting_stops_the_app() {
-    let _ = testing_for_rust_laravel::app::configure(env!("CARGO_MANIFEST_DIR"), PackageTemplateServiceProvider)
-        .with_envs([("PACKAGE_TEMPLATE_REPEAT", "9")])
-        .create();
 }

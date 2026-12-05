@@ -1,0 +1,23 @@
+{
+    "key": "base64:cGFydG5lci1zaGFyZWQtc2VjcmV0LTMyLWJ5dGVzLWxvbmctZm9yLWhtYWM=",
+    "key_id": "partner",
+    "components": [
+        "@method",
+        "@authority",
+        "@path",
+        "@query",
+        "content-digest",
+        "content-type",
+        "webhook-id",
+        "webhook-timestamp"
+    ],
+    "method": "POST",
+    "url": "https://hooks.example.com/in/abc?tenant=acme",
+    "body": "{\"type\":\"invoice.paid\",\"timestamp\":\"2026-11-08T12:00:00Z\",\"data\":{\"invoice\":42}}",
+    "created": 1794139200,
+    "headers": {
+        "content-digest": "sha-256=:TsvR5UWnC9fW8au0RjJWQAfiqu9wrVZLpYjOCCO5iTs=:",
+        "signature-input": "sig1=(\"@method\" \"@authority\" \"@path\" \"@query\" \"content-digest\" \"content-type\" \"webhook-id\" \"webhook-timestamp\");created=1794139200;keyid=\"partner\"",
+        "signature": "sig1=:V8mc2zrtlkDGZaTEl9UjHL3AK9sMWULbF9G9Zrk4LLM=:"
+    }
+}

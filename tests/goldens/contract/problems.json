@@ -1,0 +1,135 @@
+{
+    "problems": [
+        {
+            "reason": "not_found",
+            "status": 404,
+            "content_type": "application/problem+json",
+            "body": "{\"title\":\"Not found.\",\"status\":404,\"code\":\"not_found\"}"
+        },
+        {
+            "reason": "endpoint_disabled",
+            "status": 404,
+            "content_type": "application/problem+json",
+            "body": "{\"title\":\"Not found.\",\"status\":404,\"code\":\"not_found\"}"
+        },
+        {
+            "reason": "rate_limited",
+            "status": 429,
+            "content_type": "application/problem+json",
+            "body": "{\"title\":\"Too many requests.\",\"status\":429,\"code\":\"rate_limited\"}"
+        },
+        {
+            "reason": "payload_too_large",
+            "status": 413,
+            "content_type": "application/problem+json",
+            "body": "{\"title\":\"The payload is too large.\",\"status\":413,\"code\":\"payload_too_large\"}"
+        },
+        {
+            "reason": "unsupported_content_type",
+            "status": 415,
+            "content_type": "application/problem+json",
+            "body": "{\"title\":\"The content type is not supported.\",\"status\":415,\"code\":\"unsupported_content_type\"}"
+        },
+        {
+            "reason": "missing_signature",
+            "status": 401,
+            "content_type": "application/problem+json",
+            "body": "{\"title\":\"The signature is missing.\",\"status\":401,\"code\":\"missing_signature\"}"
+        },
+        {
+            "reason": "invalid_signature",
+            "status": 401,
+            "content_type": "application/problem+json",
+            "body": "{\"title\":\"The signature is not valid.\",\"status\":401,\"code\":\"invalid_signature\"}"
+        },
+        {
+            "reason": "missing_timestamp",
+            "status": 401,
+            "content_type": "application/problem+json",
+            "body": "{\"title\":\"The timestamp is missing.\",\"status\":401,\"code\":\"missing_timestamp\"}"
+        },
+        {
+            "reason": "invalid_timestamp",
+            "status": 401,
+            "content_type": "application/problem+json",
+            "body": "{\"title\":\"The timestamp is not valid.\",\"status\":401,\"code\":\"invalid_timestamp\"}"
+        },
+        {
+            "reason": "stale_timestamp",
+            "status": 401,
+            "content_type": "application/problem+json",
+            "body": "{\"title\":\"The timestamp is outside the allowed tolerance.\",\"status\":401,\"code\":\"stale_timestamp\"}"
+        },
+        {
+            "reason": "missing_id",
+            "status": 401,
+            "content_type": "application/problem+json",
+            "body": "{\"title\":\"The delivery id is missing.\",\"status\":401,\"code\":\"missing_id\"}"
+        },
+        {
+            "reason": "key_not_bound",
+            "status": 401,
+            "content_type": "application/problem+json",
+            "body": "{\"title\":\"The signing key does not belong to this endpoint.\",\"status\":401,\"code\":\"key_not_bound\"}"
+        },
+        {
+            "reason": "unknown_scheme",
+            "status": 401,
+            "content_type": "application/problem+json",
+            "body": "{\"title\":\"The signature cannot be verified.\",\"status\":401,\"code\":\"unknown_scheme\"}"
+        },
+        {
+            "reason": "replayed",
+            "status": 401,
+            "content_type": "application/problem+json",
+            "body": "{\"title\":\"The request was already used.\",\"status\":401,\"code\":\"replayed\"}"
+        },
+        {
+            "reason": "invalid_payload",
+            "status": 400,
+            "content_type": "application/problem+json",
+            "body": "{\"title\":\"The payload is not valid JSON.\",\"status\":400,\"code\":\"invalid_payload\"}"
+        },
+        {
+            "reason": "idempotency_key_reused",
+            "status": 409,
+            "content_type": "application/problem+json",
+            "body": "{\"title\":\"The delivery id was already used with a different payload.\",\"status\":409,\"code\":\"idempotency_key_reused\"}"
+        },
+        {
+            "reason": "in_progress",
+            "status": 409,
+            "content_type": "application/problem+json",
+            "body": "{\"title\":\"A delivery with this id is still being stored.\",\"status\":409,\"code\":\"in_progress\"}"
+        },
+        {
+            "reason": "conflict",
+            "status": 409,
+            "content_type": "application/problem+json",
+            "body": "{\"title\":\"The delivery was already received.\",\"status\":409,\"code\":\"conflict\"}"
+        },
+        {
+            "reason": "sanitizer_failed",
+            "status": 500,
+            "content_type": "application/problem+json",
+            "body": "{\"title\":\"The delivery could not be stored.\",\"status\":500,\"code\":\"sanitizer_failed\"}"
+        }
+    ],
+    "rate_limited": {
+        "status": 429,
+        "retry_after": "17",
+        "body": "{\"title\":\"Too many requests.\",\"status\":429,\"code\":\"rate_limited\"}"
+    },
+    "missing_id_400": {
+        "status": 400,
+        "body": "{\"title\":\"The delivery id is missing.\",\"status\":400,\"code\":\"missing_id\"}"
+    },
+    "accepted": {
+        "status": 202,
+        "body": "{\"status\":\"accepted\",\"id\":\"01JCDEF0000000000000000000\"}"
+    },
+    "duplicate": {
+        "status": 200,
+        "body": "{\"status\":\"duplicate\"}"
+    }
+}

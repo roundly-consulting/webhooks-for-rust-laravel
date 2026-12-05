@@ -1,32 +1,76 @@
 [package]
-name = "package-template-for-rust-laravel"
+name = "webhooks-for-rust-laravel"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.99"
-description = "Package Template for Laravel Rust."
+description = "Signed inbound and outbound webhooks for Laravel Rust: Standard Webhooks and RFC 9421 signatures, retries, SSRF-guarded delivery."
 license = "MIT"
 authors = ["Andrej Mihaliak <andrej@mihaliak.com>"]
-repository = "https://github.com/roundly-consulting/package-template-for-rust-laravel"
-homepage = "https://roundly-consulting.com/open-source/docs/package-template-for-rust-laravel"
-documentation = "https://docs.rs/package-template-for-rust-laravel"
+repository = "https://github.com/roundly-consulting/webhooks-for-rust-laravel"
+homepage = "https://roundly-consulting.com/open-source/docs/webhooks-for-rust-laravel"
+documentation = "https://docs.rs/webhooks-for-rust-laravel"
 readme = "README.md"
-keywords = ["laravel", "laravel-rust"]
+keywords = ["laravel", "laravel-rust", "webhooks", "standard-webhooks", "http-signatures"]
 categories = ["web-programming"]
-include = ["src/**", "resources/**", "Cargo.toml", "README.md", "LICENSE.md", "CHANGELOG.md"]
+include = [
+    "src/**",
+    "database/**",
+    "resources/**",
+    "build.rs",
+    "Cargo.toml",
+    "README.md",
+    "LICENSE.md",
+    "CHANGELOG.md",
+]
 
-# A crate with models and migrations adds the driver passthrough features and docs.rs metadata
-# (see the rust-laravel-package-developer skill, "Cargo.toml"), sets FEATURES: sqlite in both
-# workflows, and uncomments the PostgreSQL leg in run-tests.yml.
+[features]
+sqlite = [
+    "laravel-rust/database-sqlite",
+    "package-toolkit-for-rust-laravel/sqlite",
+    "sentinel-for-rust-laravel/sqlite",
+    "http-client-rate-limits-for-rust-laravel/sqlite",
+]
+postgres = [
+    "laravel-rust/database-postgres",
+    "package-toolkit-for-rust-laravel/postgres",
+    "sentinel-for-rust-laravel/postgres",
+    "http-client-rate-limits-for-rust-laravel/postgres",
+]
+mysql = [
+    "laravel-rust/database-mysql",
+    "package-toolkit-for-rust-laravel/mysql",
+    "sentinel-for-rust-laravel/mysql",
+    "http-client-rate-limits-for-rust-laravel/mysql",
+]
+
+[package.metadata.docs.rs]
+features = ["sqlite"]
 
 [dependencies]
-laravel-rust = { version = "0.2", default-features = false }
-package-toolkit-for-rust-laravel = { version = "0.1", path = "../package-toolkit-for-rust-laravel" }
+laravel-rust = { version = "0.2", default-features = false, features = ["database"] }
+package-toolkit-for-rust-laravel = { version = "0.1", path = "../package-toolkit-for-rust-laravel", features = ["database"] }
+enums-for-rust-laravel = { version = "0.1", path = "../enums-for-rust-laravel" }
+crypto-for-rust-laravel = { version = "0.1", path = "../crypto-for-rust-laravel" }
+sentinel-for-rust-laravel = { version = "0.1", path = "../sentinel-for-rust-laravel" }
+safe-fetch-for-rust-laravel = { version = "0.1", path = "../safe-fetch-for-rust-laravel" }
+http-client-rate-limits-for-rust-laravel = { version = "0.1", path = "../http-client-rate-limits-for-rust-laravel" }
+bytes = "1"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+http = "1"
+http-body-util = "0.1"
+regex = "1"
 serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+thiserror = "2"
+tokio = { version = "1", features = ["time", "sync", "fs"] }
+url = "2"
+tracing = "0.1"
+ulid = "1"
 
 [dev-dependencies]
-laravel-rust = { version = "0.2", default-features = false }
-testing-for-rust-laravel = { version = "0.1", path = "../testing-for-rust-laravel" }
-tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+laravel-rust = { version = "0.2", default-features = false, features = ["database-sqlite"] }
+testing-for-rust-laravel = { version = "0.1", path = "../testing-for-rust-laravel", features = ["schema"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time", "net", "io-util"] }
 
 [lints.rust]
 unsafe_code = "forbid"

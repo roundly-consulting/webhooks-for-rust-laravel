@@ -1,0 +1,107 @@
+{
+    "keys": [
+        {
+            "key": "msg_1",
+            "normalised": "msg_1"
+        },
+        {
+            "key": " padded ",
+            "normalised": " padded "
+        },
+        {
+            "key": "",
+            "normalised": null
+        },
+        {
+            "key": "   ",
+            "normalised": null
+        },
+        {
+            "key": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "normalised": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+            "key": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "normalised": "sha256:02d7160d77e18c6447be80c2e355c7ed4388545271702c50253b0914c65ce5fe"
+        },
+        {
+            "key": "tab\there",
+            "normalised": "sha256:5b8765931ded06ac39c11c47f83f7457636af4780d72900c1a0131f4ccb96c85"
+        },
+        {
+            "key": "ünïcode",
+            "normalised": "sha256:b8be8967e4de3eb294835b1748184523179767250c2d510451e9d3a03df08977"
+        },
+        {
+            "key": "~!@#$%^&*()_+{}|:\"<>?",
+            "normalised": "~!@#$%^&*()_+{}|:\"<>?"
+        },
+        {
+            "key": "line\nbreak",
+            "normalised": "sha256:697affca60d5d0dc96f00aac4b2d833e3adc0708a4efd8b657acc4229f4449ef"
+        }
+    ],
+    "headers": [
+        {
+            "header": "abc",
+            "key": "abc"
+        },
+        {
+            "header": "  abc  ",
+            "key": "abc"
+        },
+        {
+            "header": "\"abc\"",
+            "key": "abc"
+        },
+        {
+            "header": "\"  abc  \"",
+            "key": "abc"
+        },
+        {
+            "header": "\"",
+            "key": "\""
+        },
+        {
+            "header": "\"\"",
+            "key": ""
+        },
+        {
+            "header": "\"abc",
+            "key": "\"abc"
+        },
+        {
+            "header": "abc\"",
+            "key": "abc\""
+        },
+        {
+            "header": "\" \"",
+            "key": ""
+        }
+    ],
+    "nonces": [
+        {
+            "signature_input": "sig1=(\"@method\");created=1;keyid=\"k\";nonce=\"abc\"",
+            "nonces": [
+                "abc"
+            ]
+        },
+        {
+            "signature_input": "sig1=(\"@method\");nonce=\"a\\\"b\\\\c\";created=1, sig2=(\"@path\");nonce=\"second\"",
+            "nonces": [
+                "a\"b\\c",
+                "second"
+            ]
+        },
+        {
+            "signature_input": "sig1=(\"@method\");created=1",
+            "nonces": []
+        },
+        {
+            "signature_input": "sig1=(\"@method\"); nonce=\"spaced\"",
+            "nonces": [
+                "spaced"
+            ]
+        }
+    ]
+}
