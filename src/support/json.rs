@@ -279,7 +279,13 @@ fn quote_big_integers(text: &str) -> std::borrow::Cow<'_, str> {
                 index += 1;
             }
             let literal = &text[start..index];
-            if !fractional && literal.parse::<i64>().is_err() && literal.trim_start_matches('-').len() > 1 {
+            // Only a well-formed JSON integer (`-?(0|[1-9][0-9]*)`, nothing glued on) is quoted;
+            // anything else (`1-2`, `0123`, `--1`) is left for the parser to refuse, as PHP does.
+            let digits = literal.strip_prefix('-').unwrap_or(literal);
+            let integer = !digits.is_empty()
+                && digits.bytes().all(|byte| byte.is_ascii_digit())
+                && (digits.len() == 1 || !digits.starts_with('0'));
+            if !fractional && integer && literal.parse::<i64>().is_err() {
                 let buffer = out.get_or_insert_with(|| String::with_capacity(text.len() + 8));
                 buffer.push_str(&text[copied..start]);
                 buffer.push('"');
@@ -303,6 +309,24 @@ fn quote_big_integers(text: &str) -> std::borrow::Cow<'_, str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn malformed_numbers_are_refused_not_quoted() {
+        for body in [
+            "[1-2]",
+            "[1+1]",
+            "[--12]",
+            "[0123]",
+            "[012345678901234567890]",
+            "[1-99999999999999999999]",
+        ] {
+            assert!(decode(body.as_bytes()).is_none(), "{body}");
+        }
+        assert_eq!(
+            decode(b"[99999999999999999999,-99999999999999999999,0,-1]"),
+            Some(serde_json::json!(["99999999999999999999", "-99999999999999999999", 0, -1]))
+        );
+    }
 
     #[test]
     fn doubles_follow_php() {

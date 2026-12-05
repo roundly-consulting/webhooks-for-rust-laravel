@@ -475,33 +475,71 @@ pub(crate) fn accepts_content_type(header: Option<&str>, allowed: &[String]) -> 
         return false;
     };
     let media = header.split(';').next().unwrap_or_default().trim().to_ascii_lowercase();
-    let token = |text: &str| {
-        !text.is_empty()
-            && text
-                .bytes()
-                .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || b"!#$&^_.+-".contains(&byte))
-    };
     // PHP's pattern: the allowed type quoted, each `*` one or more token characters.
     allowed
         .iter()
-        .any(|allowed| *allowed == media || wildcard_matches(allowed, &media, &token))
+        .any(|allowed| *allowed == media || wildcard_matches(allowed.as_bytes(), media.as_bytes()))
+}
+
+/// A media type character the PHP twin's `[a-z0-9!#$&^_.+-]` admits.
+fn is_token(byte: u8) -> bool {
+    byte.is_ascii_lowercase() || byte.is_ascii_digit() || b"!#$&^_.+-".contains(&byte)
 }
 
 /// A media type pattern where each `*` stands for one or more token characters.
-fn wildcard_matches(pattern: &str, subtype: &str, token: &dyn Fn(&str) -> bool) -> bool {
-    match pattern.split_once('*') {
-        None => pattern == subtype,
-        Some((prefix, rest)) => {
-            let Some(remaining) = subtype.strip_prefix(prefix) else {
-                return false;
-            };
-            (1..=remaining.len()).any(|split| {
-                remaining.is_char_boundary(split)
-                    && token(&remaining[..split])
-                    && wildcard_matches(rest, &remaining[split..], token)
-            })
+///
+/// The header is attacker-controlled and read before any signature check, so this walks it
+/// once, keeping the set of pattern positions still alive (a Thompson simulation): time is
+/// linear in the header for a given pattern, never quadratic.
+fn wildcard_matches(pattern: &[u8], subject: &[u8]) -> bool {
+    // A `*` is a mandatory token character followed by a loop over more of them.
+    #[derive(Clone, Copy)]
+    enum Step {
+        Byte(u8),
+        Token,
+        Tokens,
+    }
+    let mut steps: Vec<Step> = Vec::with_capacity(pattern.len() * 2);
+    for &byte in pattern {
+        if byte == b'*' {
+            steps.extend([Step::Token, Step::Tokens]);
+        } else {
+            steps.push(Step::Byte(byte));
         }
     }
+    let accept = steps.len();
+    // Adds `state` and every state a looping step can skip to.
+    let close = |set: &mut Vec<bool>, mut state: usize| {
+        while state <= accept && !set[state] {
+            set[state] = true;
+            if matches!(steps.get(state), Some(Step::Tokens)) {
+                state += 1;
+            } else {
+                break;
+            }
+        }
+    };
+    let mut current = vec![false; accept + 1];
+    close(&mut current, 0);
+    for &byte in subject {
+        let mut next = vec![false; accept + 1];
+        for (state, alive) in current.iter().enumerate() {
+            if !*alive {
+                continue;
+            }
+            match steps.get(state) {
+                Some(Step::Byte(expected)) if *expected == byte => close(&mut next, state + 1),
+                Some(Step::Token) if is_token(byte) => close(&mut next, state + 1),
+                Some(Step::Tokens) if is_token(byte) => close(&mut next, state),
+                _ => {}
+            }
+        }
+        if !next.contains(&true) {
+            return false;
+        }
+        current = next;
+    }
+    current[accept]
 }
 
 /// Lower-cased header names, the first value of each.
@@ -513,4 +551,39 @@ fn first_headers(message: &Message) -> Vec<(String, String)> {
         }
     }
     headers
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::{Duration, Instant};
+
+    use super::*;
+
+    fn accepts(header: &str, allowed: &[&str]) -> bool {
+        let allowed: Vec<String> = allowed.iter().map(|&text| text.to_owned()).collect();
+        accepts_content_type(Some(header), &allowed)
+    }
+
+    #[test]
+    fn wildcards_match_as_the_php_pattern_does() {
+        assert!(accepts("application/vnd.acme+json", &["application/*+json"]));
+        assert!(accepts("application/a+b+json; charset=utf-8", &["application/*+json"]));
+        assert!(!accepts("application/+json", &["application/*+json"]));
+        assert!(!accepts("application/x y+json", &["application/*+json"]));
+        assert!(!accepts("application/vnd+jsonx", &["application/*+json"]));
+        assert!(accepts("text/plain", &["*/*"]));
+        assert!(!accepts("text/", &["*/*"]));
+        assert!(accepts("a/b-c-d", &["*/*-*"]));
+        assert!(!accepts("a/b-", &["*/*-*"]));
+        assert!(!accepts("application/json", &[]));
+    }
+
+    #[test]
+    fn a_huge_content_type_is_matched_in_linear_time() {
+        let header = format!("application/{}", "a".repeat(400_000));
+        let started = Instant::now();
+        assert!(!accepts(&header, &["application/*+json"]));
+        assert!(accepts(&format!("{header}+json"), &["application/*+json"]));
+        assert!(started.elapsed() < Duration::from_millis(500), "{:?}", started.elapsed());
+    }
 }

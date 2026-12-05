@@ -19,3 +19,10 @@ All notable changes to `webhooks-for-rust-laravel` are documented in this file. 
 - Secret rotation with a grace period, retention pruning, `webhooks:*` commands (`retry`,
   `prune`, `doctor`, `make-scheme`, …), host-model trait `HasWebhooks`, resources without class
   names, `WebhooksFake` and `SignedWebhookRequest` for tests.
+
+### Fixed
+
+- Inbound: a wildcard content type (`application/*+json`) is matched in linear time; a huge
+  `Content-Type` header could pin a worker before the signature check.
+- Inbound: malformed numbers (`[1-2]`, `[0123]`) are refused as invalid JSON instead of being
+  stored as strings.
