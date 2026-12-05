@@ -150,3 +150,43 @@ async fn a_host_listener_failing_after_the_commit_returns_the_stored_delivery(ap
     assert_eq!(OutboundDelivery::query().count().await?, 1);
     Ok(())
 }
+
+#[laravel::test(app = common::create)]
+async fn prune_never_clears_a_body_that_was_redelivered_meanwhile(app: Application) -> laravel::Result<()> {
+    if common::on_postgres() {
+        return Ok(()); // a SQLite trigger redelivers mid-prune
+    }
+    common::local_fake(&app);
+    let endpoint = common::outbound("http://local.test/hook").await?;
+    let endpoint_id = endpoint.id;
+    // 501 finished deliveries a year old: two pages of the prune's id-by-id update.
+    laravel::db::query!(
+        "INSERT INTO webhook_outbound_deliveries (public_id, endpoint_id, event_type, body, body_bytes, \
+         body_digest, status, attempts, series, max_attempts, created_at, updated_at) \
+         WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 501) \
+         SELECT printf('%026d', i), {endpoint_id}, 'invoice.paid', 'raw:{{}}', 2, \
+         printf('%064d', 0), 'succeeded', 1, 1, 8, '2020-01-01 00:00:00', '2020-01-01 00:00:00' FROM n"
+    )
+    .insert()
+    .await?;
+    let ids: Vec<i64> = OutboundDelivery::query()
+        .order_by(OutboundDelivery::id)
+        .pluck(OutboundDelivery::id)
+        .await?;
+    let (first, last) = (ids[0], ids[500]);
+    // Clearing the first page redelivers the last row (a redelivery that started in between).
+    // Trigger bodies take no bound values: the ids are written in (integers, never input).
+    let trigger = format!(
+        "CREATE TRIGGER webhooks_redeliver AFTER UPDATE OF body ON webhook_outbound_deliveries \
+         WHEN OLD.id = {first} BEGIN UPDATE webhook_outbound_deliveries SET status = 'pending' \
+         WHERE id = {last}; END"
+    );
+    laravel::db::connection(&laravel::db::manager().default_connection_name())?
+        .query(laravel::db::sqlx::AssertSqlSafe(trigger))
+        .statement()
+        .await?;
+    let result = webhooks().await?.prune(Default::default()).await?;
+    assert_eq!(result.outbound_bodies, 500);
+    assert_eq!(reload(last).await?.body.as_deref(), Some("raw:{}"));
+    Ok(())
+}

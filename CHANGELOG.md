@@ -34,3 +34,7 @@ All notable changes to `webhooks-for-rust-laravel` are documented in this file. 
   write can no longer leave a row `sending` with no claim that nothing recovers.
 - Outbound: a host listener failing after a send committed is reported and the stored delivery
   returned, so a caller retrying without an id never queues a second delivery.
+- Retention re-checks the status when it clears a body or payload, so a redelivery or replay that
+  started meanwhile keeps it.
+- Inbound: a padded or blank `id_header` scheme option is read as the scheme reads it, so a resent
+  RFC 9421 request whose delivery is stored answers 200 duplicate, not 401 `replayed`.

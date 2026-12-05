@@ -87,7 +87,10 @@ impl Prune {
         let mut inbound_payloads = 0;
         if !dry {
             for page in ids.chunks(500) {
-                inbound_payloads += update!(InboundDelivery::query().filter(InboundDelivery::id.is_in(page.to_vec())) {
+                // The status again: a replay that started since the ids were read keeps its payload.
+                inbound_payloads += update!(InboundDelivery::query()
+                    .filter(InboundDelivery::id.is_in(page.to_vec()))
+                    .filter(InboundDelivery::status.is_in([InboundStatus::Processed, InboundStatus::Failed])) {
                     payload: None::<String>,
                     payload_pruned_at: Some(now),
                 })
@@ -107,7 +110,11 @@ impl Prune {
         if !dry {
             for page in ids.chunks(500) {
                 outbound_bodies +=
-                    update!(OutboundDelivery::query().filter(OutboundDelivery::id.is_in(page.to_vec())) {
+                    // The status again: a redelivery that started since the ids were read keeps
+                    // its body.
+                    update!(OutboundDelivery::query()
+                        .filter(OutboundDelivery::id.is_in(page.to_vec()))
+                        .filter(OutboundDelivery::status.is_in(finished)) {
                         body: None::<String>,
                         payload_pruned_at: Some(now),
                     })

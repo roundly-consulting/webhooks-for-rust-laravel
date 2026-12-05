@@ -437,10 +437,10 @@ async fn replay_of_stored(endpoint: &InboundEndpoint, headers: &[(String, String
         .options()
         .into_iter()
         .find(|(name, _)| name == "id_header")
-        .map_or_else(
-            || Rfc9421Scheme::DEFAULT_ID_HEADER.to_owned(),
-            |(_, value)| value.to_ascii_lowercase(),
-        );
+        // As the scheme reads it: trimmed, and blank means the default.
+        .map(|(_, value)| value.trim().to_ascii_lowercase())
+        .filter(|value| !value.is_empty())
+        .unwrap_or_else(|| Rfc9421Scheme::DEFAULT_ID_HEADER.to_owned());
     let mut candidates: Vec<String> = Vec::new();
     candidates.extend(keys::normalised(header(&id_header)));
     candidates.extend(keys::normalised(
@@ -584,6 +584,10 @@ mod tests {
         let started = Instant::now();
         assert!(!accepts(&header, &["application/*+json"]));
         assert!(accepts(&format!("{header}+json"), &["application/*+json"]));
-        assert!(started.elapsed() < Duration::from_millis(500), "{:?}", started.elapsed());
+        assert!(
+            started.elapsed() < Duration::from_millis(500),
+            "{:?}",
+            started.elapsed()
+        );
     }
 }

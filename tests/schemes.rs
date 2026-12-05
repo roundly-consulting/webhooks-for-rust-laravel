@@ -337,3 +337,41 @@ async fn a_custom_scheme_verifies_and_signs(app: Application) -> laravel::Result
     schemes().forget("plain-test");
     Ok(())
 }
+
+#[laravel::test(app = common::create_signing)]
+async fn a_padded_id_header_option_still_finds_the_stored_twin(app: Application) -> laravel::Result<()> {
+    let created = webhooks()
+        .await?
+        .inbound()
+        .create(
+            CreateInboundEndpoint::new()
+                .scheme("rfc9421")
+                .options(InboundEndpointOptions {
+                    scheme_options: Some(vec![("id_header".to_owned(), " Webhook-Id ".to_owned())]),
+                    ..InboundEndpointOptions::default()
+                }),
+        )
+        .await?;
+    sentinel()
+        .await?
+        .import_key(
+            ImportKey::new("http", "partner", Algorithm::HmacSha256, PARTNER_SECRET)
+                .owner(ModelRef::of(&created.endpoint)),
+        )
+        .await?;
+    let data = SignedWebhookRequest::new(&created.endpoint)
+        .key_id("partner")
+        .to_request()
+        .await?;
+    let send = async || {
+        let mut call = app.post(data.path());
+        for (name, value) in &data.headers {
+            call = call.header(name.as_str(), value.as_str());
+        }
+        call.body(data.body.clone()).await
+    };
+    send().await.assert_status(202);
+    // The same request again: its nonce is used, but its delivery is stored, so a duplicate.
+    send().await.assert_status(200);
+    Ok(())
+}

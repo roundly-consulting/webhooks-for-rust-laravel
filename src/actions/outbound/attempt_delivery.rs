@@ -148,8 +148,7 @@ impl AttemptDelivery {
                     Instant::now(),
                 );
                 if Self::still_owned(delivery.id, token).await? {
-                    self.record(&mut delivery, None, clock::now(), outcome, &config)
-                        .await?;
+                    self.record(&mut delivery, None, clock::now(), outcome, &config).await?;
                 }
                 return Ok(Delivered::Done);
             }
