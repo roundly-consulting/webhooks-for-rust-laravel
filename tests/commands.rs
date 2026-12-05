@@ -215,6 +215,12 @@ async fn lists_enables_and_pings_endpoints(app: Application) -> laravel::Result<
     app.command("webhooks:endpoints --owner=nonsense")
         .await
         .assert_exit_code(2);
+    // Canonical keys only: `05` never names team 5.
+    for spelling in [format!("0{}", team.id), format!("+{}", team.id)] {
+        app.command(&format!("webhooks:endpoints --owner=Team:{spelling}"))
+            .await
+            .assert_exit_code(2);
+    }
 
     let disabled = webhooks().await?.outbound().disable(out.endpoint).await?;
     app.command(&format!("webhooks:ping {}", disabled.id))
@@ -231,6 +237,9 @@ async fn lists_enables_and_pings_endpoints(app: Application) -> laravel::Result<
         .assert_successful();
     app.command("webhooks:enable sideways 1").await.assert_exit_code(2);
     app.command("webhooks:enable inbound 999").await.assert_exit_code(1);
+    app.command(&format!("webhooks:enable inbound 0{}", off.id))
+        .await
+        .assert_exit_code(1);
     app.command(&format!("webhooks:ping {}", disabled.id))
         .await
         .assert_successful()

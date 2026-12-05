@@ -1,18 +1,13 @@
 //! Owners: their keys must fit the `owner_id` column, and scope endpoint queries.
 
-use package_toolkit_for_rust_laravel::reference::{ModelRef, RefKey};
+use package_toolkit_for_rust_laravel::reference::ModelRef;
 
 use crate::error::WebhooksError;
 
 /// The owner's integer key (only `bigint` owner keys are supported).
 pub(crate) fn key(owner: &ModelRef) -> Result<i64, WebhooksError> {
-    match &owner.id {
-        RefKey::Int(id) => Ok(*id),
-        RefKey::String(id) if id.len() <= 19 && !id.is_empty() && id.bytes().all(|byte| byte.is_ascii_digit()) => {
-            id.parse::<i64>().map_err(|_| mismatch(owner))
-        }
-        RefKey::String(_) => Err(mismatch(owner)),
-    }
+    // Canonical spellings only: `"05"` never names row 5.
+    owner.int_key().ok_or_else(|| mismatch(owner))
 }
 
 fn mismatch(owner: &ModelRef) -> WebhooksError {
@@ -35,7 +30,15 @@ mod tests {
     fn owner_keys_must_fit_a_bigint() {
         assert_eq!(key(&ModelRef::new("Team", 5_i64)).ok(), Some(5));
         assert_eq!(key(&ModelRef::new("Team", "42")).ok(), Some(42));
-        for bad in ["", "01ARZ3NDEKTSV4RRFFQ69G5FAV", "99999999999999999999", "-1"] {
+        for bad in [
+            "",
+            "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            "99999999999999999999",
+            "-1",
+            "05",
+            "+5",
+            " 5",
+        ] {
             assert!(
                 matches!(
                     key(&ModelRef::new("Team", bad)),

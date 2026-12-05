@@ -4,6 +4,7 @@
 use laravel::console::{Console, command};
 use laravel::container::Registrar;
 use laravel::time::Timestamp;
+use package_toolkit_for_rust_laravel::reference::parse_int_key;
 use package_toolkit_for_rust_laravel::translation::{trans, trans_with};
 use serde_json::{Value, json};
 
@@ -145,8 +146,9 @@ pub async fn retry(console: &mut Console) -> laravel::Result<u8> {
     Ok(SUCCESS)
 }
 
+/// The endpoint id, canonical spellings only (`05` and ` 5` name no endpoint).
 fn endpoint_id(id: &str) -> Option<i64> {
-    id.trim().parse::<i64>().ok()
+    parse_int_key(id)
 }
 
 /// Rotates a webhook endpoint secret.
@@ -355,7 +357,7 @@ pub async fn endpoints(
         let parsed = owner
             .rsplit_once(':')
             .filter(|(kind, id)| !kind.is_empty() && !id.is_empty())
-            .and_then(|(kind, id)| id.parse::<i64>().ok().map(|id| (kind.to_owned(), id)));
+            .and_then(|(kind, id)| parse_int_key(id).map(|id| (kind.to_owned(), id)));
         let Some(parsed) = parsed else {
             console.error(line("invalid_owner"));
             return Ok(INVALID);
