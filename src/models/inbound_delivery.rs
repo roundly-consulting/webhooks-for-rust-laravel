@@ -13,11 +13,11 @@ use crate::models::InboundEndpoint;
 #[model(table = "webhook_inbound_deliveries")]
 pub struct InboundDelivery {
     /// The key.
-    pub id: i64,
+    pub id: crate::ids::WebhookId,
     /// The public id (a ULID).
     pub public_id: String,
     /// The endpoint.
-    pub endpoint_id: i64,
+    pub endpoint_id: crate::ids::WebhookId,
     /// The dedupe key.
     pub idempotency_key: String,
     /// The sender's own id, when it sent one.

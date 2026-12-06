@@ -211,6 +211,8 @@ fn outbound_bodies_public_ids_and_the_ping_follow_php() {
         crate::support::outbound::encode_at("webhook.ping", serde_json::json!({"ping": true}), &config(&[]), now)
             .unwrap();
     assert_eq!(ping, fixture["ping"].as_str().unwrap());
+    // The PHP vectors key endpoints by integer; string-keyed builds pin the spelling in `keys`.
+    #[cfg(not(any(feature = "ulid-ids", feature = "uuid-ids")))]
     for vector in fixture["public_ids"].as_array().unwrap() {
         let id = keys::public_id(vector["endpoint"].as_i64().unwrap(), vector["id"].as_str()).unwrap();
         assert_eq!(id, vector["public_id"].as_str().unwrap(), "{vector}");

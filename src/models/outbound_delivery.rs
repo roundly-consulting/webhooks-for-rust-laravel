@@ -13,11 +13,11 @@ use crate::support::keys::ID_PREFIX;
 #[model(table = "webhook_outbound_deliveries")]
 pub struct OutboundDelivery {
     /// The key.
-    pub id: i64,
+    pub id: crate::ids::WebhookId,
     /// The public id (a ULID); the wire id is `msg_` + it.
     pub public_id: String,
     /// The endpoint.
-    pub endpoint_id: i64,
+    pub endpoint_id: crate::ids::WebhookId,
     /// The event type.
     pub event_type: String,
     /// The stored body (`enc:` / `raw:`); read it with [`OutboundDelivery::body`].

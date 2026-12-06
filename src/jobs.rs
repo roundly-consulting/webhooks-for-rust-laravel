@@ -30,7 +30,7 @@ pub struct MaxAttemptsExceeded;
 #[derive(Debug, Clone, Queueable)]
 pub struct ProcessInboundDelivery {
     /// The delivery.
-    pub delivery_id: i64,
+    pub delivery_id: crate::ids::WebhookId,
     /// The run.
     pub run: i64,
     /// Whether this run is a replay.
@@ -54,7 +54,7 @@ impl ProcessInboundDelivery {
             return Ok(());
         }
         let timeout = config.handler_timeout.get();
-        let key = format!("webhooks:in:{}:run:{}", self.delivery_id, self.run);
+        let key = format!("webhooks:in:{}:run:{}", crate::ids::text(self.delivery_id), self.run);
         let failed: Mutex<Option<laravel::Error>> = Mutex::new(None);
         let ran = idempotent::once(&key, timeout + 30, async || {
             let budget = Duration::from_secs(u64::try_from(timeout).unwrap_or(60));
@@ -119,7 +119,7 @@ fn backoff(config: &WebhooksConfig, number: i64) -> i64 {
 #[derive(Debug, Clone, Queueable)]
 pub struct DeliverWebhook {
     /// The delivery.
-    pub delivery_id: i64,
+    pub delivery_id: crate::ids::WebhookId,
     /// The token the job claims the row with.
     pub dispatch_token: String,
 }
@@ -130,7 +130,11 @@ impl DeliverWebhook {
         let config = WebhooksConfig::current();
         // Only a queued job can be released; under `sync` a throttle parks the row instead.
         let parkable = attempt.connection() != "sync";
-        let key = format!("webhooks:out:{}:{}", self.delivery_id, self.dispatch_token);
+        let key = format!(
+            "webhooks:out:{}:{}",
+            crate::ids::text(self.delivery_id),
+            self.dispatch_token
+        );
         let released: Mutex<Option<i64>> = Mutex::new(None);
         let ran = idempotent::once(&key, config.total_timeout.get() + 20, async || {
             match Box::pin(AttemptDelivery.execute(self.delivery_id, &self.dispatch_token, parkable)).await? {

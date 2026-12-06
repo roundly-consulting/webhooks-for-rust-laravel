@@ -38,7 +38,7 @@ impl<'a> InboundWebhooks<'a> {
         Self { api, owner }
     }
 
-    fn guard(&self, owner_type: Option<&str>, owner_id: Option<i64>) -> Result<(), WebhooksError> {
+    fn guard(&self, owner_type: Option<&str>, owner_id: Option<crate::ids::OwnerKey>) -> Result<(), WebhooksError> {
         match &self.owner {
             Some(scope) if !owner::owns(scope, owner_type, owner_id) => Err(WebhooksError::EndpointNotFound),
             _ => Ok(()),
@@ -135,7 +135,7 @@ impl<'a> InboundWebhooks<'a> {
     /// # Errors
     ///
     /// [`WebhooksError::EndpointNotFound`], or a database failure.
-    pub async fn find(&self, id: i64) -> Result<InboundEndpoint, WebhooksError> {
+    pub async fn find(&self, id: crate::ids::WebhookId) -> Result<InboundEndpoint, WebhooksError> {
         self.query()?
             .filter(InboundEndpoint::id.eq(id))
             .first()
@@ -203,7 +203,7 @@ impl<'a> InboundWebhooks<'a> {
         if self.owner.is_none() {
             return Ok(query);
         }
-        let ids: Vec<i64> = self.query()?.pluck(InboundEndpoint::id).await?;
+        let ids: Vec<crate::ids::WebhookId> = self.query()?.pluck(InboundEndpoint::id).await?;
         Ok(query.filter(InboundDelivery::endpoint_id.is_in(ids)))
     }
 }
@@ -335,7 +335,7 @@ impl<'a> OutboundWebhooks<'a> {
     /// # Errors
     ///
     /// [`WebhooksError::EndpointNotFound`], or a database failure.
-    pub async fn find(&self, id: i64) -> Result<OutboundEndpoint, WebhooksError> {
+    pub async fn find(&self, id: crate::ids::WebhookId) -> Result<OutboundEndpoint, WebhooksError> {
         self.query()?
             .filter(OutboundEndpoint::id.eq(id))
             .first()
@@ -430,7 +430,7 @@ impl<'a> OutboundWebhooks<'a> {
         if self.owner.is_none() {
             return Ok(query);
         }
-        let ids: Vec<i64> = self.query()?.pluck(OutboundEndpoint::id).await?;
+        let ids: Vec<crate::ids::WebhookId> = self.query()?.pluck(OutboundEndpoint::id).await?;
         Ok(query.filter(OutboundDelivery::endpoint_id.is_in(ids)))
     }
 

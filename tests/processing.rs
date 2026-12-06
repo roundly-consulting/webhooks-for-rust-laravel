@@ -169,7 +169,7 @@ async fn fails_a_run_whose_handler_alias_is_gone(app: Application) -> laravel::R
 #[laravel::test(app = common::create)]
 async fn ignores_a_job_whose_delivery_is_gone(app: Application) -> laravel::Result<()> {
     app.job(ProcessInboundDelivery {
-        delivery_id: 999,
+        delivery_id: webhooks_for_rust_laravel::parse_webhook_id(common::MISSING_ID).unwrap(),
         run: 1,
         replay: false,
     })

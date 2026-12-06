@@ -25,7 +25,7 @@ async fn endpoint(events: &[&str]) -> laravel::Result<OutboundEndpoint> {
         .endpoint)
 }
 
-async fn reload(id: i64) -> laravel::Result<OutboundDelivery> {
+async fn reload(id: webhooks_for_rust_laravel::WebhookId) -> laravel::Result<OutboundDelivery> {
     Ok(OutboundDelivery::query()
         .filter(OutboundDelivery::id.eq(id))
         .first()

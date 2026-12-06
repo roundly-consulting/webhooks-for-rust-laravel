@@ -8,12 +8,13 @@ use laravel::model::{Created, update};
 use laravel::queue;
 use laravel::testing::prelude::*;
 use serde_json::json;
+#[cfg(not(any(feature = "ulid-ids", feature = "uuid-ids")))]
 use webhooks_for_rust_laravel::data::PruneOptions;
 use webhooks_for_rust_laravel::enums::{AttemptError, OutboundStatus};
 use webhooks_for_rust_laravel::models::{OutboundAttempt, OutboundDelivery, OutboundEndpoint};
 use webhooks_for_rust_laravel::webhooks;
 
-async fn reload(id: i64) -> laravel::Result<OutboundDelivery> {
+async fn reload(id: webhooks_for_rust_laravel::WebhookId) -> laravel::Result<OutboundDelivery> {
     Ok(OutboundDelivery::query()
         .filter(OutboundDelivery::id.eq(id))
         .first()
@@ -31,7 +32,7 @@ async fn queued(server: &Server) -> laravel::Result<(OutboundEndpoint, OutboundD
     Ok((endpoint, delivery))
 }
 
-async fn attempts_of(delivery: i64) -> laravel::Result<Vec<OutboundAttempt>> {
+async fn attempts_of(delivery: webhooks_for_rust_laravel::WebhookId) -> laravel::Result<Vec<OutboundAttempt>> {
     OutboundAttempt::query()
         .filter(OutboundAttempt::delivery_id.eq(delivery))
         .order_by(OutboundAttempt::id)
@@ -152,6 +153,8 @@ async fn a_host_listener_failing_after_the_commit_returns_the_stored_delivery(ap
     Ok(())
 }
 
+// Bulk-inserts integer-keyed rows in SQL: the integer-keyed build only.
+#[cfg(not(any(feature = "ulid-ids", feature = "uuid-ids")))]
 #[laravel::test(app = common::create)]
 async fn prune_never_clears_a_body_that_was_redelivered_meanwhile(app: Application) -> laravel::Result<()> {
     if common::on_postgres() {

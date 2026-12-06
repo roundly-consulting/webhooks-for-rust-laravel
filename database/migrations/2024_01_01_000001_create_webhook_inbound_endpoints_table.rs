@@ -6,8 +6,20 @@ use laravel::db::AnyTransaction;
 pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("webhook_inbound_endpoints", |table| {
+            // `WEBHOOKS_PRIMARY_KEY_TYPE`: the `uuid-ids` / `ulid-ids` feature picks the package's keys.
+            #[cfg(not(any(feature = "ulid-ids", feature = "uuid-ids")))]
             table.id();
+            #[cfg(feature = "uuid-ids")]
+            table.uuid("id").primary();
+            #[cfg(feature = "ulid-ids")]
+            table.ulid("id").primary();
+            // `WEBHOOKS_KEY_TYPE`: the `uuid-keys` / `ulid-keys` feature picks the owner columns.
+            #[cfg(not(any(feature = "ulid-keys", feature = "uuid-keys")))]
             table.nullable_morphs("owner");
+            #[cfg(feature = "uuid-keys")]
+            table.nullable_uuid_morphs("owner");
+            #[cfg(feature = "ulid-keys")]
+            table.nullable_ulid_morphs("owner");
             table.string("name").length(191).nullable();
             table.string("url_key").length(32);
             table.unique(["url_key"]).name("whin_ep_key_unique");

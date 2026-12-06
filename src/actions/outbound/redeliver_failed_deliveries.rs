@@ -1,6 +1,6 @@
 //! Sends an endpoint's failed deliveries again.
 
-use laravel::stream::TryStreamExt;
+use crate::ids::page_by_id;
 use laravel::time::Timestamp;
 
 use super::RedeliverWebhook;
@@ -33,8 +33,18 @@ impl RedeliverFailedDeliveries {
             return Err(WebhooksError::EndpointDisabled);
         }
         let (mut queued, mut skipped_pruned) = (0_u64, 0_u64);
-        let mut pages = Self::candidates(endpoint, since, include_cancelled).chunk_by_id(CHUNK);
-        while let Some(deliveries) = pages.try_next().await? {
+        let mut after = None;
+        loop {
+            let deliveries = page_by_id!(
+                OutboundDelivery,
+                Self::candidates(endpoint, since, include_cancelled),
+                after,
+                CHUNK
+            )?;
+            let Some(tail) = deliveries.last().map(|delivery| delivery.id) else {
+                break;
+            };
+            after = Some(tail);
             for delivery in deliveries {
                 if RedeliverWebhook::pruned(&delivery) {
                     skipped_pruned += 1;

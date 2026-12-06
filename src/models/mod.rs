@@ -68,7 +68,7 @@ pub(crate) fn object(pairs: &[(String, String)]) -> Value {
 }
 
 /// The owner a row names, when it names one.
-pub(crate) fn owner(kind: Option<&str>, id: Option<i64>) -> Option<ModelRef> {
+pub(crate) fn owner(kind: Option<&str>, id: Option<crate::ids::OwnerKey>) -> Option<ModelRef> {
     match (kind, id) {
         (Some(kind), Some(id)) => Some(ModelRef::new(kind, id)),
         _ => None,

@@ -27,10 +27,12 @@ pub struct WebhooksConfig {
     /// Run the package migrations (`WEBHOOKS_RUN_MIGRATIONS`); off when the host copies them.
     #[env("WEBHOOKS_RUN_MIGRATIONS", default = true)]
     pub run_migrations: bool,
-    /// The owners' key type (`WEBHOOKS_KEY_TYPE`): only `bigint` is supported.
+    /// The owners' key type (`WEBHOOKS_KEY_TYPE`): `bigint`, `uuid` or `ulid`, the one the build
+    /// stores ([`crate::owner_key_type`]; the `uuid-keys` / `ulid-keys` features).
     #[env("WEBHOOKS_KEY_TYPE", default = "bigint")]
     pub key_type: String,
-    /// The package's own key type (`WEBHOOKS_PRIMARY_KEY_TYPE`): only `bigint` is supported.
+    /// The package's own key type (`WEBHOOKS_PRIMARY_KEY_TYPE`): `bigint`, `uuid` or `ulid`, the one
+    /// the build stores ([`crate::primary_key_type`]; the `uuid-ids` / `ulid-ids` features).
     #[env("WEBHOOKS_PRIMARY_KEY_TYPE", default = "bigint")]
     pub primary_key_type: String,
     /// The application name, for the default `User-Agent` (`APP_NAME`).
@@ -456,24 +458,50 @@ impl WebhooksConfig {
             .min(self.inbound_payload_ceiling.get())
     }
 
+    /// The key settings: PHP's spellings of the types this build stores.
+    fn check_key_types(&self) -> Result<(), ConfigError> {
+        for (key, value, stored, features) in [
+            (
+                "WEBHOOKS_KEY_TYPE",
+                &self.key_type,
+                crate::ids::owner_key_type(),
+                "`uuid-keys` or `ulid-keys`",
+            ),
+            (
+                "WEBHOOKS_PRIMARY_KEY_TYPE",
+                &self.primary_key_type,
+                crate::ids::primary_key_type(),
+                "`uuid-ids` or `ulid-ids`",
+            ),
+        ] {
+            // PHP's `KeyType::fromConfig`: case-insensitive and trimmed; blank is bigint.
+            let spelled = value.trim().to_ascii_lowercase();
+            let named = if spelled.is_empty() { "bigint" } else { spelled.as_str() };
+            if !matches!(named, "bigint" | "uuid" | "ulid") {
+                return Err(ConfigError::invalid(
+                    key,
+                    value,
+                    "bigint, uuid or ulid (case-insensitive)",
+                ));
+            }
+            if named != stored {
+                return Err(ConfigError::invalid(
+                    key,
+                    value,
+                    format!("this build stores `{stored}` keys (enable the {features} feature for another)"),
+                ));
+            }
+        }
+        Ok(())
+    }
+
     /// Checks what the environment parser can't.
     ///
     /// # Errors
     ///
     /// The first invalid setting.
     pub fn validate(&self) -> Result<(), ConfigError> {
-        for (key, value) in [
-            ("WEBHOOKS_KEY_TYPE", &self.key_type),
-            ("WEBHOOKS_PRIMARY_KEY_TYPE", &self.primary_key_type),
-        ] {
-            if value.trim() != "bigint" {
-                return Err(ConfigError::invalid(
-                    key,
-                    value,
-                    "bigint (uuid and ulid keys are not supported by the Rust twin)",
-                ));
-            }
-        }
+        self.check_key_types()?;
         if self.inbound_max_payload_bytes.get() > self.inbound_payload_ceiling.get() {
             return Err(ConfigError::invalid(
                 "WEBHOOKS_INBOUND_MAX_PAYLOAD_BYTES",
@@ -558,9 +586,16 @@ mod tests {
 
     use super::*;
 
+    /// The settings from `envs`, over the key types this build stores.
     fn with(envs: &[(&str, &str)]) -> WebhooksConfig {
+        let keys = [
+            ("WEBHOOKS_KEY_TYPE", crate::ids::owner_key_type()),
+            ("WEBHOOKS_PRIMARY_KEY_TYPE", crate::ids::primary_key_type()),
+        ];
         WebhooksConfig::from_env(&Env::from_iter(
-            envs.iter().map(|(key, value)| ((*key).to_owned(), (*value).to_owned())),
+            keys.iter()
+                .chain(envs)
+                .map(|(key, value)| ((*key).to_owned(), (*value).to_owned())),
         ))
     }
 
@@ -636,10 +671,27 @@ mod tests {
     }
 
     #[test]
+    fn the_key_types_take_the_php_spellings_of_the_builds_type() {
+        let (owner, primary) = (crate::ids::owner_key_type(), crate::ids::primary_key_type());
+        for (key, stored) in [("WEBHOOKS_KEY_TYPE", owner), ("WEBHOOKS_PRIMARY_KEY_TYPE", primary)] {
+            // PHP's `KeyType::fromConfig`: case-insensitive, trimmed, blank is bigint.
+            for spelling in [stored.to_owned(), stored.to_uppercase(), format!(" {stored} ")] {
+                assert!(with(&[(key, &spelling)]).validate().is_ok(), "{key}={spelling}");
+            }
+            assert_eq!(with(&[(key, "")]).validate().is_ok(), stored == "bigint", "{key} blank");
+            // Another real type names the feature that stores it.
+            let other = if stored == "uuid" { "ulid" } else { "uuid" };
+            let error = with(&[(key, other)]).validate().err().map(|error| error.to_string());
+            let error = error.unwrap_or_default();
+            assert!(error.contains(key) && error.contains("feature"), "{error}");
+        }
+    }
+
+    #[test]
     fn invalid_settings_are_refused() {
         for envs in [
-            vec![("WEBHOOKS_KEY_TYPE", "uuid")],
-            vec![("WEBHOOKS_PRIMARY_KEY_TYPE", "ulid")],
+            vec![("WEBHOOKS_KEY_TYPE", "guid")],
+            vec![("WEBHOOKS_PRIMARY_KEY_TYPE", "serial")],
             vec![("WEBHOOKS_INBOUND_MAX_PAYLOAD_BYTES", "2000000")],
             vec![
                 ("WEBHOOKS_OUTBOUND_TIMEOUT", "2"),

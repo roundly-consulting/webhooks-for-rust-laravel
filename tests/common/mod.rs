@@ -29,12 +29,21 @@ pub const DIR: &str = env!("CARGO_MANIFEST_DIR");
 
 pub const APP_KEY: &str = "base64:ISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0A=";
 
+/// An id no row holds, in this build's key type.
+pub const MISSING_ID: &str = if cfg!(feature = "uuid-ids") {
+    "0193b6a2-6f1e-7c3a-9d2b-4c5e6f708192"
+} else if cfg!(feature = "ulid-ids") {
+    "01HZY3M5Q8V2N4K6R9T0W1X2Y3"
+} else {
+    "999"
+};
+
 /// 2026-11-08T12:00:00Z, the contract scenario's "now".
 pub const NOW: i64 = 1_794_139_200;
 
 #[model(table = "teams", morph = "Team")]
 pub struct Team {
-    pub id: i64,
+    pub id: webhooks_for_rust_laravel::OwnerKey,
     #[default]
     pub name: String,
     pub created_at: Option<Timestamp>,
@@ -69,6 +78,12 @@ pub fn database() -> Vec<(String, String)> {
     ]
 }
 
+/// Whether sentinel's key owners take this build's endpoint ids, so an `rfc9421` key can be bound
+/// to an endpoint (sentinel's `*-actor-keys` feature matching `*-ids`).
+pub fn sentinel_binds_endpoints() -> bool {
+    sentinel_for_rust_laravel::actor_key_type() == webhooks_for_rust_laravel::primary_key_type()
+}
+
 pub fn on_postgres() -> bool {
     std::env::var("DB_CONNECTION").is_ok_and(|driver| driver == "pgsql")
 }
@@ -81,6 +96,19 @@ pub fn configure_with(envs: &[(&str, &str)]) -> ApplicationBuilder {
         ("WEBHOOKS_ALLOW_HTTP".to_owned(), "true".to_owned()),
         ("WEBHOOKS_SSRF_ALLOWED_RANGES".to_owned(), "127.0.0.1/32".to_owned()),
         ("WEBHOOKS_OUTBOUND_RETRY_JITTER".to_owned(), "0".to_owned()),
+        // The key types this build stores (`uuid-keys` / `ulid-keys`, `uuid-ids` / `ulid-ids`).
+        (
+            "WEBHOOKS_KEY_TYPE".to_owned(),
+            webhooks_for_rust_laravel::owner_key_type().to_owned(),
+        ),
+        (
+            "WEBHOOKS_PRIMARY_KEY_TYPE".to_owned(),
+            webhooks_for_rust_laravel::primary_key_type().to_owned(),
+        ),
+        (
+            "SENTINEL_ACTOR_KEY_TYPE".to_owned(),
+            sentinel_for_rust_laravel::actor_key_type().to_owned(),
+        ),
     ]);
     all.extend(envs.iter().map(|(key, value)| ((*key).to_owned(), (*value).to_owned())));
     testing_for_rust_laravel::app::configure(DIR, WebhooksServiceProvider)
@@ -323,7 +351,7 @@ pub fn ok(body: &str) -> Answer {
 /// Runs one attempt of the delivery's queued job (the queue is faked, so nothing ran yet).
 pub async fn attempt(
     app: &Application,
-    id: i64,
+    id: webhooks_for_rust_laravel::WebhookId,
 ) -> laravel::Result<webhooks_for_rust_laravel::models::OutboundDelivery> {
     use webhooks_for_rust_laravel::DeliverWebhook;
     use webhooks_for_rust_laravel::models::OutboundDelivery;

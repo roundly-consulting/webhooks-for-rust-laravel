@@ -46,7 +46,7 @@ impl BroadcastWebhook {
     ) -> Result<Vec<OutboundEndpoint>, WebhooksError> {
         // The ids first (plain columns), then each endpoint: one whose encrypted columns no
         // longer decrypt is reported and skipped, never failing the whole broadcast.
-        let ids: Vec<i64> = owned(OutboundEndpoint::not_trashed(), owner)?
+        let ids: Vec<crate::ids::WebhookId> = owned(OutboundEndpoint::not_trashed(), owner)?
             .filter(OutboundEndpoint::enabled.eq(true))
             .order_by(OutboundEndpoint::id)
             .pluck(OutboundEndpoint::id)

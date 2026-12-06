@@ -557,7 +557,7 @@ async fn prune_force_deletes_trashed_endpoints_nothing_references(app: Applicati
     assert_eq!(InboundEndpoint::query().count().await?, 3);
     let result = api.prune(PruneOptions::default()).await?;
     assert!(result.endpoints >= 2, "{result:?}");
-    let left: Vec<i64> = InboundEndpoint::query()
+    let left: Vec<_> = InboundEndpoint::query()
         .get()
         .await?
         .into_iter()

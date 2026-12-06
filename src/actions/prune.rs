@@ -22,17 +22,18 @@ pub struct Prune;
 /// Every id `query` matches, a page at a time, as the PHP twin's `chunkById` walks them.
 macro_rules! ids {
     ($model:ty, $query:expr) => {{
-        let mut ids: Vec<i64> = Vec::new();
-        let mut last = 0_i64;
+        let mut ids: Vec<crate::ids::WebhookId> = Vec::new();
+        let mut last: Option<crate::ids::WebhookId> = None;
         loop {
-            let page: Vec<i64> = $query
-                .filter(<$model>::id.gt(last))
-                .order_by(<$model>::id)
-                .limit(CHUNK)
-                .pluck(<$model>::id)
-                .await?;
+            let query = $query;
+            let query = match last {
+                Some(last) => query.filter(<$model>::id.gt(last)),
+                None => query,
+            };
+            let page: Vec<crate::ids::WebhookId> =
+                query.order_by(<$model>::id).limit(CHUNK).pluck(<$model>::id).await?;
             let Some(&tail) = page.last() else { break };
-            last = tail;
+            last = Some(tail);
             ids.extend(page);
         }
         ids
@@ -42,7 +43,7 @@ macro_rules! ids {
 /// Deletes the rows under `ids` for good (a dry run counts them).
 macro_rules! delete {
     ($model:ty, $ids:expr, $dry:expr) => {{
-        let ids: &[i64] = $ids;
+        let ids: &[crate::ids::WebhookId] = $ids;
         if $dry {
             ids.len() as u64
         } else {
@@ -198,7 +199,7 @@ impl Prune {
             inbound_deliveries = delete!(InboundDelivery, &inbound, dry);
 
             // Deleted endpoints go once nothing in the log points at them any more.
-            let mut orphans: Vec<i64> = Vec::new();
+            let mut orphans: Vec<crate::ids::WebhookId> = Vec::new();
             for id in ids!(
                 InboundEndpoint,
                 InboundEndpoint::query()
@@ -215,7 +216,7 @@ impl Prune {
                 }
             }
             endpoints += delete!(InboundEndpoint, &orphans, dry);
-            let mut orphans: Vec<i64> = Vec::new();
+            let mut orphans: Vec<crate::ids::WebhookId> = Vec::new();
             for id in ids!(
                 OutboundEndpoint,
                 OutboundEndpoint::query()

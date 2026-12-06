@@ -24,18 +24,18 @@ fn window() -> SignedDuration {
     SignedDuration::from_secs(WINDOW)
 }
 
-fn rejection_key(endpoint_id: i64, ip: &str) -> String {
-    format!("webhooks:in:rej:{endpoint_id}:{ip}")
+fn rejection_key(endpoint_id: crate::ids::WebhookId, ip: &str) -> String {
+    format!("webhooks:in:rej:{}:{ip}", crate::ids::text(endpoint_id))
 }
 
-fn delivery_key(endpoint_id: i64) -> String {
-    format!("webhooks:in:{endpoint_id}")
+fn delivery_key(endpoint_id: crate::ids::WebhookId) -> String {
+    format!("webhooks:in:{}", crate::ids::text(endpoint_id))
 }
 
 /// Seconds to wait when the endpoint + IP is over its refusal limit.
 pub(crate) async fn rejections_exhausted(
     config: &WebhooksConfig,
-    endpoint_id: i64,
+    endpoint_id: crate::ids::WebhookId,
     ip: &str,
 ) -> Result<Option<i64>, WebhooksError> {
     exhausted(
@@ -47,7 +47,11 @@ pub(crate) async fn rejections_exhausted(
 }
 
 /// Counts one refusal.
-pub(crate) async fn hit_rejection(config: &WebhooksConfig, endpoint_id: i64, ip: &str) -> Result<(), WebhooksError> {
+pub(crate) async fn hit_rejection(
+    config: &WebhooksConfig,
+    endpoint_id: crate::ids::WebhookId,
+    ip: &str,
+) -> Result<(), WebhooksError> {
     hit(config, &rejection_key(endpoint_id, ip)).await
 }
 
@@ -56,14 +60,17 @@ pub(crate) async fn hit_rejection(config: &WebhooksConfig, endpoint_id: i64, ip:
 /// never be resent).
 pub(crate) async fn deliveries_exhausted(
     config: &WebhooksConfig,
-    endpoint_id: i64,
+    endpoint_id: crate::ids::WebhookId,
     per_minute: i64,
 ) -> Result<Option<i64>, WebhooksError> {
     exhausted(config, &delivery_key(endpoint_id), per_minute).await
 }
 
 /// Counts one verified delivery.
-pub(crate) async fn hit_delivery(config: &WebhooksConfig, endpoint_id: i64) -> Result<(), WebhooksError> {
+pub(crate) async fn hit_delivery(
+    config: &WebhooksConfig,
+    endpoint_id: crate::ids::WebhookId,
+) -> Result<(), WebhooksError> {
     hit(config, &delivery_key(endpoint_id)).await
 }
 

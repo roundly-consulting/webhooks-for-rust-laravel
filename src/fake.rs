@@ -80,24 +80,24 @@ impl<'a> From<&'a str> for Sent<'a> {
 /// An endpoint either way, for the rotation and disable asserts.
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum EndpointKey {
-    Inbound(i64),
-    Outbound(i64),
+    Inbound(crate::ids::WebhookId),
+    Outbound(crate::ids::WebhookId),
 }
 
 /// An inbound or outbound endpoint.
 pub trait AnyEndpoint {
     #[doc(hidden)]
-    fn endpoint_key(&self) -> (bool, i64);
+    fn endpoint_key(&self) -> (bool, crate::ids::WebhookId);
 }
 
 impl AnyEndpoint for InboundEndpoint {
-    fn endpoint_key(&self) -> (bool, i64) {
+    fn endpoint_key(&self) -> (bool, crate::ids::WebhookId) {
         (true, self.id)
     }
 }
 
 impl AnyEndpoint for OutboundEndpoint {
-    fn endpoint_key(&self) -> (bool, i64) {
+    fn endpoint_key(&self) -> (bool, crate::ids::WebhookId) {
         (false, self.id)
     }
 }
@@ -114,7 +114,7 @@ struct Records {
     sent: Vec<SentWebhook>,
     broadcasts: Vec<RecordedBroadcast>,
     redelivered: Vec<OutboundDelivery>,
-    bulk_redelivered: Vec<i64>,
+    bulk_redelivered: Vec<crate::ids::WebhookId>,
     replayed: Vec<InboundDelivery>,
     rotated: Vec<EndpointKey>,
     disabled: Vec<EndpointKey>,
@@ -519,7 +519,7 @@ fn pending(
     config: &WebhooksConfig,
 ) -> OutboundDelivery {
     OutboundDelivery {
-        id: 0,
+        id: crate::ids::WebhookId::default(),
         public_id,
         endpoint_id: endpoint.id,
         event_type: event_type.to_owned(),

@@ -4,7 +4,7 @@
 use laravel::console::{Console, command};
 use laravel::container::Registrar;
 use laravel::time::Timestamp;
-use package_toolkit_for_rust_laravel::reference::parse_int_key;
+use package_toolkit_for_rust_laravel::reference::RefKey;
 use package_toolkit_for_rust_laravel::translation::{trans, trans_with};
 use serde_json::{Value, json};
 
@@ -147,8 +147,8 @@ pub async fn retry(console: &mut Console) -> laravel::Result<u8> {
 }
 
 /// The endpoint id, canonical spellings only (`05` and ` 5` name no endpoint).
-fn endpoint_id(id: &str) -> Option<i64> {
-    parse_int_key(id)
+fn endpoint_id(id: &str) -> Option<crate::ids::WebhookId> {
+    crate::ids::parse_webhook_id(id)
 }
 
 /// Rotates a webhook endpoint secret.
@@ -177,7 +177,7 @@ pub async fn rotate_secret(
         .map(|grace| grace.parse::<i64>().unwrap_or(i64::MAX))
         .map(|grace| clock::plus(clock::now(), grace));
     let api = webhooks().await?;
-    let id = endpoint_id(&endpoint).unwrap_or(0);
+    let id = endpoint_id(&endpoint).unwrap_or_default();
     let rotated = if direction == "inbound" {
         match api.inbound().find(id).await {
             Ok(mut found) => api.inbound().rotate_secret(&mut found, until, None).await,
@@ -236,7 +236,7 @@ pub async fn redeliver(
                 }
             }
         };
-        let Ok(found) = api.outbound().find(endpoint_id(&endpoint).unwrap_or(0)).await else {
+        let Ok(found) = api.outbound().find(endpoint_id(&endpoint).unwrap_or_default()).await else {
             console.error(line("endpoint_not_found"));
             return Ok(FAILURE);
         };
@@ -337,7 +337,7 @@ pub async fn replay(
     }
 }
 
-fn owner_label(kind: Option<&str>, id: Option<i64>) -> String {
+fn owner_label(kind: Option<&str>, id: Option<crate::ids::OwnerKey>) -> String {
     match (kind, id) {
         (Some(kind), Some(id)) => format!("{kind}:{id}"),
         _ => DASH.to_owned(),
@@ -352,12 +352,14 @@ pub async fn endpoints(
     owner: Option<String>,
     console: &mut Console,
 ) -> laravel::Result<u8> {
-    let mut scope: Option<(String, i64)> = None;
+    let mut scope: Option<(String, crate::ids::OwnerKey)> = None;
     if let Some(owner) = owner.filter(|owner| !owner.is_empty()) {
         let parsed = owner
             .rsplit_once(':')
             .filter(|(kind, id)| !kind.is_empty() && !id.is_empty())
-            .and_then(|(kind, id)| parse_int_key(id).map(|id| (kind.to_owned(), id)));
+            .and_then(|(kind, id)| {
+                crate::ids::parse_owner_key(&RefKey::String(id.to_owned())).map(|id| (kind.to_owned(), id))
+            });
         let Some(parsed) = parsed else {
             console.error(line("invalid_owner"));
             return Ok(INVALID);
@@ -434,7 +436,7 @@ pub async fn enable(
         return Ok(INVALID);
     }
     let api = webhooks().await?;
-    let id = endpoint_id(&endpoint).unwrap_or(0);
+    let id = endpoint_id(&endpoint).unwrap_or_default();
     let enabled = if direction == "inbound" {
         match api.inbound().find(id).await {
             Ok(found) => api.inbound().enable(found).await.map(|_| ()),
@@ -467,7 +469,7 @@ pub async fn ping(
     console: &mut Console,
 ) -> laravel::Result<u8> {
     let api = webhooks().await?;
-    let pinged = match api.outbound().find(endpoint_id(&endpoint).unwrap_or(0)).await {
+    let pinged = match api.outbound().find(endpoint_id(&endpoint).unwrap_or_default()).await {
         Ok(found) => api.outbound().ping(&found).await,
         Err(error) => Err(error),
     };

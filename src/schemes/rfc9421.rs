@@ -4,7 +4,6 @@ use std::sync::Arc;
 
 use laravel::time::Timestamp;
 use package_toolkit_for_rust_laravel::async_trait;
-use package_toolkit_for_rust_laravel::reference::parse_int_key;
 use sentinel_for_rust_laravel::SentinelConfig;
 use sentinel_for_rust_laravel::SentinelError;
 use sentinel_for_rust_laravel::enums::SignatureRejection;
@@ -120,7 +119,7 @@ impl SignatureScheme for Rfc9421Scheme {
         }
         let owner = match (&verified.owner_type, &verified.owner_id) {
             (Some(kind), Some(id)) if kind == <InboundEndpoint as laravel::model::Model>::META.morph => {
-                match parse_int_key(id) {
+                match crate::ids::parse_webhook_id(id) {
                     Some(id) => {
                         InboundEndpoint::query()
                             .filter(InboundEndpoint::id.eq(id))

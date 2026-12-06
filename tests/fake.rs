@@ -52,7 +52,7 @@ async fn send_assertions_pass_and_fail(app: Application) -> laravel::Result<()> 
         .outbound()
         .send(&invoices, "invoice.paid", json!({"invoice": 42}), None)
         .await?;
-    assert_eq!(delivery.id, 0);
+    assert_eq!(delivery.id, webhooks_for_rust_laravel::WebhookId::default());
     assert!(delivery.webhook_id().starts_with("msg_"));
     assert_eq!(OutboundDelivery::query().count().await?, 0);
     queue.assert_nothing_pushed();

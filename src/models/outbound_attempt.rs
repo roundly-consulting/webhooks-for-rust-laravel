@@ -10,9 +10,9 @@ use crate::models::OutboundDelivery;
 #[model(table = "webhook_outbound_attempts")]
 pub struct OutboundAttempt {
     /// The key.
-    pub id: i64,
+    pub id: crate::ids::WebhookId,
     /// The delivery.
-    pub delivery_id: i64,
+    pub delivery_id: crate::ids::WebhookId,
     /// The delivery's series.
     pub series: i64,
     /// The attempt's number in the series.

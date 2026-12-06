@@ -18,7 +18,7 @@ pub(crate) struct ProcessInboundDelivery;
 impl ProcessInboundDelivery {
     pub(crate) async fn execute(
         &self,
-        delivery_id: i64,
+        delivery_id: crate::ids::WebhookId,
         run: i64,
         is_replay: bool,
         attempt: i64,
@@ -88,7 +88,7 @@ impl ProcessInboundDelivery {
     /// (`endpoint_deleted`): a safe error and `WebhookProcessingFailed`. Only the error's type
     /// name is stored, never its message (it may quote the payload).
     pub(crate) async fn fail(
-        delivery_id: i64,
+        delivery_id: crate::ids::WebhookId,
         error: Option<&laravel::Error>,
         code: &str,
         run: Option<i64>,

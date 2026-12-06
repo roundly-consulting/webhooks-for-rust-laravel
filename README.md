@@ -43,6 +43,13 @@ standalone builds, tests and docs.rs only. The three providers webhooks builds o
 must be registered too. `ModelRef` and `RefKey`, for naming an owner yourself, are re-exported at
 the crate root.
 
+Hosts keyed by UUID or ULID (`WEBHOOKS_KEY_TYPE`, `WEBHOOKS_PRIMARY_KEY_TYPE`) enable the key
+features in `Cargo.toml`:
+
+```toml
+webhooks-for-rust-laravel = { version = "0.1", features = ["uuid-keys", "uuid-ids"] } # or "ulid-keys", "ulid-ids"
+```
+
 ## Usage
 
 Register the provider next to the three it builds on, then receive: one endpoint per sender. Give

@@ -1,7 +1,7 @@
 //! The sweep.
 
+use crate::ids::page_by_id;
 use laravel::model::{create, update};
-use laravel::stream::TryStreamExt;
 use laravel::time::Timestamp;
 
 use super::RecordEndpointFailure;
@@ -43,12 +43,21 @@ impl DispatchDueDeliveries {
         let due = OutboundDelivery::dispatch_token.is_null()
             & (OutboundDelivery::next_attempt_at.is_null() | OutboundDelivery::next_attempt_at.le(now));
         let lost = OutboundDelivery::dispatch_token.is_not_null() & OutboundDelivery::redispatch_at.le(now);
-        let mut pages = OutboundDelivery::not_trashed()
-            .filter(OutboundDelivery::status.is_in([OutboundStatus::Pending, OutboundStatus::Retrying]))
-            .filter(unclaimed)
-            .filter(due | lost)
-            .chunk_by_id(CHUNK.min(batch));
-        'pages: while let Some(deliveries) = pages.try_next().await? {
+        let mut after = None;
+        'pages: loop {
+            let deliveries = page_by_id!(
+                OutboundDelivery,
+                OutboundDelivery::not_trashed()
+                    .filter(OutboundDelivery::status.is_in([OutboundStatus::Pending, OutboundStatus::Retrying]))
+                    .filter(unclaimed.clone())
+                    .filter(due.clone() | lost.clone()),
+                after,
+                CHUNK.min(batch)
+            )?;
+            let Some(tail) = deliveries.last().map(|delivery| delivery.id) else {
+                break;
+            };
+            after = Some(tail);
             for mut delivery in deliveries {
                 if count >= batch {
                     break 'pages;
@@ -67,11 +76,20 @@ impl DispatchDueDeliveries {
     /// A `sending` row whose claim expired: the worker died mid-attempt.
     async fn recover_lost_attempts(&self) -> Result<(), WebhooksError> {
         let now = clock::now();
-        let mut pages = OutboundDelivery::not_trashed()
-            .filter(OutboundDelivery::status.eq(OutboundStatus::Sending))
-            .filter(OutboundDelivery::claimed_until.lt(now))
-            .chunk_by_id(CHUNK);
-        while let Some(deliveries) = pages.try_next().await? {
+        let mut after = None;
+        loop {
+            let deliveries = page_by_id!(
+                OutboundDelivery,
+                OutboundDelivery::not_trashed()
+                    .filter(OutboundDelivery::status.eq(OutboundStatus::Sending))
+                    .filter(OutboundDelivery::claimed_until.lt(now)),
+                after,
+                CHUNK
+            )?;
+            let Some(tail) = deliveries.last().map(|delivery| delivery.id) else {
+                break;
+            };
+            after = Some(tail);
             for mut delivery in deliveries {
                 let number = delivery.attempts + 1;
                 let attempt = create!(OutboundAttempt {
@@ -124,12 +142,21 @@ impl DispatchDueDeliveries {
     async fn requeue_inbound(&self, config: &WebhooksConfig) -> Result<u64, WebhooksError> {
         let before = clock::plus(clock::now(), -config.inbound_requeue_after.get());
         let mut count = 0;
-        let mut pages = InboundDelivery::not_trashed()
-            .filter(InboundDelivery::status.eq(InboundStatus::Received))
-            .filter(InboundDelivery::queued_at.is_null())
-            .filter(InboundDelivery::received_at.le(before))
-            .chunk_by_id(CHUNK);
-        while let Some(deliveries) = pages.try_next().await? {
+        let mut after = None;
+        loop {
+            let deliveries = page_by_id!(
+                InboundDelivery,
+                InboundDelivery::not_trashed()
+                    .filter(InboundDelivery::status.eq(InboundStatus::Received))
+                    .filter(InboundDelivery::queued_at.is_null())
+                    .filter(InboundDelivery::received_at.le(before)),
+                after,
+                CHUNK
+            )?;
+            let Some(tail) = deliveries.last().map(|delivery| delivery.id) else {
+                break;
+            };
+            after = Some(tail);
             for delivery in deliveries {
                 queues::inbound(&delivery, false, config).await?;
                 queues::mark_queued(delivery.id).await?;

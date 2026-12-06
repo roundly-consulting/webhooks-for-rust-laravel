@@ -1,5 +1,13 @@
 //! The tables match the PHP twin's SQLite schema.
 
+// The PHP golden is the integer-keyed contract (PHP skips it on other key types).
+#![cfg(not(any(
+    feature = "ulid-keys",
+    feature = "uuid-keys",
+    feature = "ulid-ids",
+    feature = "uuid-ids"
+)))]
+
 mod common;
 
 use laravel::testing::prelude::*;

@@ -1,5 +1,16 @@
 //! The resources against the PHP twin's fixture, and the owner reference: no class names, swappable.
 
+// Only the PHP-golden test needs most of these, and it is integer-keyed.
+#![cfg_attr(
+    any(
+        feature = "ulid-keys",
+        feature = "uuid-keys",
+        feature = "ulid-ids",
+        feature = "uuid-ids"
+    ),
+    allow(unused_imports, dead_code)
+)]
+
 mod common;
 
 use laravel::model::create;
@@ -21,6 +32,13 @@ fn at(offset: i64) -> Timestamp {
     Timestamp::from_second(AT + offset).unwrap()
 }
 
+// The PHP goldens are the integer-keyed contract (PHP skips them on other key types).
+#[cfg(not(any(
+    feature = "ulid-keys",
+    feature = "uuid-keys",
+    feature = "ulid-ids",
+    feature = "uuid-ids"
+)))]
 #[laravel::test(app = common::create)]
 async fn resources_render_as_php_does(app: Application) -> laravel::Result<()> {
     app.travel_to(at(0));

@@ -11,7 +11,7 @@ use crate::models::OutboundDelivery;
 pub(crate) struct CancelPendingDeliveries;
 
 impl CancelPendingDeliveries {
-    pub(crate) async fn execute(&self, endpoint_id: i64) -> Result<u64, WebhooksError> {
+    pub(crate) async fn execute(&self, endpoint_id: crate::ids::WebhookId) -> Result<u64, WebhooksError> {
         Ok(update!(OutboundDelivery::not_trashed()
             .filter(OutboundDelivery::endpoint_id.eq(endpoint_id))
             .filter(OutboundDelivery::status.is_in([OutboundStatus::Pending, OutboundStatus::Retrying])) {

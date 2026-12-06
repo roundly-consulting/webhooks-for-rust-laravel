@@ -82,7 +82,7 @@ impl ReceiveWebhook {
                 .await;
         }
         if let Some(wait) = limiter::rejections_exhausted(&config, endpoint.id, &sender.ip).await? {
-            let flag = format!("rej:{}:{}", endpoint.id, sender.ip);
+            let flag = format!("rej:{}:{}", crate::ids::text(endpoint.id), sender.ip);
             return self.rate_limited(&config, &endpoint, &sender, &flag, wait).await;
         }
         let limit = endpoint
@@ -141,7 +141,7 @@ impl ReceiveWebhook {
             .rate_limit_per_minute
             .unwrap_or_else(|| config.inbound_rate_limit.get());
         if let Some(wait) = limiter::deliveries_exhausted(&config, endpoint.id, per_minute).await? {
-            let flag = format!("del:{}", endpoint.id);
+            let flag = format!("del:{}", crate::ids::text(endpoint.id));
             return self.rate_limited(&config, &endpoint, &sender, &flag, wait).await;
         }
         let headers = first_headers(&message);
@@ -272,7 +272,7 @@ impl ReceiveWebhook {
         body: &[u8],
     ) -> Result<AcceptedDelivery, WebhooksError> {
         let digest = keys::sha256(body);
-        let scope = format!("webhooks:in:{}", endpoint.id);
+        let scope = format!("webhooks:in:{}", crate::ids::text(endpoint.id));
         let mut ttl = config.dedupe_ttl.get();
         let stored = std::sync::Mutex::new(None::<AcceptedDelivery>);
         let accept = async || -> Result<AcceptedDelivery, WebhooksError> {

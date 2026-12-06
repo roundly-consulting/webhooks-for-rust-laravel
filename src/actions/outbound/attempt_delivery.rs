@@ -121,7 +121,7 @@ impl AttemptDelivery {
     /// `sync`, where a release is a no-op and the delivery would vanish).
     pub(crate) async fn execute(
         &self,
-        delivery_id: i64,
+        delivery_id: crate::ids::WebhookId,
         token: &str,
         parkable: bool,
     ) -> Result<Delivered, WebhooksError> {
@@ -214,7 +214,7 @@ impl AttemptDelivery {
     }
 
     /// The worker died, or the job failed past its error budget: hand the row to the sweep.
-    pub(crate) async fn abandon(delivery_id: i64, token: &str) -> Result<(), WebhooksError> {
+    pub(crate) async fn abandon(delivery_id: crate::ids::WebhookId, token: &str) -> Result<(), WebhooksError> {
         update!(OutboundDelivery::not_trashed()
             .filter(OutboundDelivery::id.eq(delivery_id))
             .filter(OutboundDelivery::dispatch_token.eq(token))
@@ -229,7 +229,7 @@ impl AttemptDelivery {
     }
 
     async fn claim(
-        delivery_id: i64,
+        delivery_id: crate::ids::WebhookId,
         token: &str,
         config: &WebhooksConfig,
     ) -> Result<Option<OutboundDelivery>, WebhooksError> {
@@ -258,7 +258,7 @@ impl AttemptDelivery {
 
     /// Re-takes the claim for the moment of recording, only while this job's token still holds
     /// the row in `sending`.
-    async fn still_owned(delivery_id: i64, token: &str) -> Result<bool, WebhooksError> {
+    async fn still_owned(delivery_id: crate::ids::WebhookId, token: &str) -> Result<bool, WebhooksError> {
         let owned = update!(OutboundDelivery::not_trashed()
             .filter(OutboundDelivery::id.eq(delivery_id))
             .filter(OutboundDelivery::dispatch_token.eq(token))
@@ -284,7 +284,7 @@ impl AttemptDelivery {
         let limit = limiter
             .releasing_job()
             .per_minute(u32::try_from(per_minute).unwrap_or(u32::MAX).max(1))
-            .by(format!("webhooks:out:{}", endpoint.id))
+            .by(format!("webhooks:out:{}", crate::ids::text(endpoint.id)))
             .adaptive(true)
             .max_wait(Duration::from_secs(u64::try_from(config.max_delay.get()).unwrap_or(0)));
         let budget = Duration::from_secs(u64::try_from(config.total_timeout.get()).unwrap_or(30));

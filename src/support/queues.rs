@@ -36,7 +36,7 @@ pub(crate) async fn inbound(
 
 /// Marks a received delivery queued (conditional: on a sync queue the job already moved the
 /// status on).
-pub(crate) async fn mark_queued(delivery_id: i64) -> Result<(), WebhooksError> {
+pub(crate) async fn mark_queued(delivery_id: crate::ids::WebhookId) -> Result<(), WebhooksError> {
     update!(InboundDelivery::not_trashed().filter(InboundDelivery::id.eq(delivery_id)) {
         queued_at: Some(clock::now()),
     })

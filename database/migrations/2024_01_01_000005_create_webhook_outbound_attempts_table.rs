@@ -6,8 +6,19 @@ use laravel::db::AnyTransaction;
 pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("webhook_outbound_attempts", |table| {
+            // `WEBHOOKS_PRIMARY_KEY_TYPE`: the `uuid-ids` / `ulid-ids` feature picks the package's keys.
+            #[cfg(not(any(feature = "ulid-ids", feature = "uuid-ids")))]
             table.id();
+            #[cfg(feature = "uuid-ids")]
+            table.uuid("id").primary();
+            #[cfg(feature = "ulid-ids")]
+            table.ulid("id").primary();
+            #[cfg(not(any(feature = "ulid-ids", feature = "uuid-ids")))]
             table.foreign_id("delivery_id");
+            #[cfg(feature = "uuid-ids")]
+            table.uuid("delivery_id");
+            #[cfg(feature = "ulid-ids")]
+            table.ulid("delivery_id");
             table.small_integer("series").unsigned();
             table.small_integer("number").unsigned();
             table.boolean("manual").default("0");

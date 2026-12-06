@@ -19,9 +19,15 @@ All notable changes to `webhooks-for-rust-laravel` are documented in this file. 
 - Secret rotation with a grace period, retention pruning, `webhooks:*` commands (`retry`,
   `prune`, `doctor`, `make-scheme`, …), host-model trait `HasWebhooks`, resources without class
   names, `WebhooksFake` and `SignedWebhookRequest` for tests.
+- UUID and ULID keys, as in PHP: endpoint owners with the `uuid-keys` / `ulid-keys` feature
+  (`WEBHOOKS_KEY_TYPE`), the package's own keys with `uuid-ids` / `ulid-ids`
+  (`WEBHOOKS_PRIMARY_KEY_TYPE`). `OwnerKey`, `WebhookId`, `owner_key_type()`, `primary_key_type()`
+  and `parse_webhook_id()` name the build's types; the key settings take PHP's spellings.
 
 ### Fixed
 
+- The retry sweep, lost-attempt recovery, inbound requeue, bulk redelivery and prune page on the
+  key itself instead of the framework's integer-only `chunk_by_id`, so string-keyed tables walk too.
 - Inbound: a wildcard content type (`application/*+json`) is matched in linear time; a huge
   `Content-Type` header could pin a worker before the signature check.
 - Inbound: malformed numbers (`[1-2]`, `[0123]`) are refused as invalid JSON instead of being

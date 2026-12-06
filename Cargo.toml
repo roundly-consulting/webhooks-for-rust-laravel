@@ -44,6 +44,15 @@ mysql = [
     "sentinel-for-rust-laravel/mysql",
     "http-client-rate-limits-for-rust-laravel/mysql",
 ]
+## Endpoint owners keyed by UUID (`WEBHOOKS_KEY_TYPE=uuid`) instead of an integer.
+uuid-keys = []
+## Endpoint owners keyed by ULID (`WEBHOOKS_KEY_TYPE=ulid`) instead of an integer.
+ulid-keys = []
+## The package's own keys (and the foreign keys between its tables) as version 7 UUIDs
+## (`WEBHOOKS_PRIMARY_KEY_TYPE=uuid`).
+uuid-ids = []
+## The package's own keys as ULIDs (`WEBHOOKS_PRIMARY_KEY_TYPE=ulid`).
+ulid-ids = []
 
 [package.metadata.docs.rs]
 features = ["sqlite"]

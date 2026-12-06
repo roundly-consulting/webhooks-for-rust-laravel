@@ -188,6 +188,9 @@ async fn post(app: &Application, request: SignedWebhookRequest) -> laravel::Resu
 
 #[laravel::test(app = common::create_signing)]
 async fn rfc9421_inbound_requests_verify_against_the_bound_key(app: Application) -> laravel::Result<()> {
+    if !common::sentinel_binds_endpoints() {
+        return Ok(()); // `string_keys` pins the refusal
+    }
     let endpoint = bound_endpoint().await?;
     post(&app, SignedWebhookRequest::new(&endpoint).key_id("partner"))
         .await?
@@ -340,6 +343,9 @@ async fn a_custom_scheme_verifies_and_signs(app: Application) -> laravel::Result
 
 #[laravel::test(app = common::create_signing)]
 async fn a_padded_id_header_option_still_finds_the_stored_twin(app: Application) -> laravel::Result<()> {
+    if !common::sentinel_binds_endpoints() {
+        return Ok(()); // `string_keys` pins the refusal
+    }
     let created = webhooks()
         .await?
         .inbound()

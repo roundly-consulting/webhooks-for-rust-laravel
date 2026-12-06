@@ -14,11 +14,11 @@ use crate::enums::DisableReason;
 #[model(table = "webhook_inbound_endpoints")]
 pub struct InboundEndpoint {
     /// The key.
-    pub id: i64,
+    pub id: crate::ids::WebhookId,
     /// The owner's morph name.
     pub owner_type: Option<String>,
     /// The owner's key.
-    pub owner_id: Option<i64>,
+    pub owner_id: Option<crate::ids::OwnerKey>,
     /// A label.
     pub name: Option<String>,
     /// The URL key (`/webhooks/in/{url_key}`).
@@ -123,7 +123,7 @@ impl InboundEndpointFactory {
         let config = crate::config::WebhooksConfig::current();
         create!(InboundEndpoint {
             owner_type: None::<String>,
-            owner_id: None::<i64>,
+            owner_id: None::<crate::ids::OwnerKey>,
             name: Some(format!("Sender {}", fake.word())),
             url_key: crate::support::keys::url_key().unwrap_or_default(),
             signature_scheme: "default",

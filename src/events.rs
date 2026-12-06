@@ -22,7 +22,7 @@ pub struct WebhookReceived {
 #[event(at_dispatch)]
 pub struct WebhookRejected {
     /// The endpoint.
-    pub endpoint_id: i64,
+    pub endpoint_id: crate::ids::WebhookId,
     /// Why.
     pub reason: RejectionReason,
     /// The status answered.
@@ -83,7 +83,7 @@ pub struct EndpointDisabled {
 #[event(at_dispatch)]
 pub struct EndpointSecretRotated {
     /// The endpoint's id.
-    pub endpoint_id: i64,
+    pub endpoint_id: crate::ids::WebhookId,
     /// Inbound or outbound.
     pub direction: Direction,
     /// When the previous secret stops working.

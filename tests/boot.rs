@@ -10,6 +10,18 @@ use webhooks_for_rust_laravel::WebhooksServiceProvider;
 fn boots(sentinel: bool, rate_limits: bool, safe_fetch: bool, envs: &[(&str, &str)]) -> bool {
     let mut all = common::database();
     all.push(("APP_KEY".to_owned(), common::APP_KEY.to_owned()));
+    all.push((
+        "WEBHOOKS_KEY_TYPE".to_owned(),
+        webhooks_for_rust_laravel::owner_key_type().to_owned(),
+    ));
+    all.push((
+        "WEBHOOKS_PRIMARY_KEY_TYPE".to_owned(),
+        webhooks_for_rust_laravel::primary_key_type().to_owned(),
+    ));
+    all.push((
+        "SENTINEL_ACTOR_KEY_TYPE".to_owned(),
+        sentinel_for_rust_laravel::actor_key_type().to_owned(),
+    ));
     all.extend(envs.iter().map(|(key, value)| ((*key).to_owned(), (*value).to_owned())));
     let booted = std::panic::catch_unwind(|| {
         let app = testing_for_rust_laravel::app::configure(env!("CARGO_MANIFEST_DIR"), WebhooksServiceProvider)
@@ -43,7 +55,7 @@ fn every_needed_provider_must_be_registered() {
 #[test]
 fn an_invalid_setting_stops_the_boot() {
     for (key, value) in [
-        ("WEBHOOKS_KEY_TYPE", "uuid"),
+        ("WEBHOOKS_KEY_TYPE", "guid"),
         ("WEBHOOKS_INBOUND_ON_DUPLICATE", "ignore"),
         ("WEBHOOKS_SSRF_ALLOWED_PORTS", "70000"),
         ("WEBHOOKS_DELIVERY_RETENTION_DAYS", "0"),
