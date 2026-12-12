@@ -32,6 +32,11 @@ macro_rules! ids {
             };
             let page: Vec<crate::ids::WebhookId> =
                 query.order_by(<$model>::id).limit(CHUNK).pluck(<$model>::id).await?;
+            crate::ids::advanced(
+                <$model as laravel::model::Model>::META.table,
+                last,
+                page.iter().copied(),
+            )?;
             let Some(&tail) = page.last() else { break };
             last = Some(tail);
             ids.extend(page);

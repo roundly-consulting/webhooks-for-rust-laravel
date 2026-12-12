@@ -106,15 +106,40 @@ canonical_parser!(parse_id, WebhookId, "uuid-ids", "ulid-ids");
 /// itself, so UUID- and ULID-keyed tables walk the same way.
 macro_rules! page_by_id {
     ($model:ty, $query:expr, $after:expr, $size:expr) => {{
+        let after: Option<crate::ids::WebhookId> = $after;
         let query = $query;
-        let query = match $after {
+        let query = match after {
             Some(last) => query.filter(<$model>::id.gt(last)),
             None => query,
         };
-        query.order_by(<$model>::id.asc()).limit($size).get().await
+        match query.order_by(<$model>::id.asc()).limit($size).get().await {
+            Ok(page) => crate::ids::advanced(
+                <$model as laravel::model::Model>::META.table,
+                after,
+                page.iter().map(|row| row.id),
+            )
+            .map(|()| page),
+            Err(error) => Err(error),
+        }
     }};
 }
 pub(crate) use page_by_id;
+
+/// Fails when a page holds a key at or before the walk's cursor `after`: the next page would repeat
+/// this one forever. Laravel Rust binds a ULID upper case, so a table holding lower-case ULIDs (PHP's
+/// `HasUlids`) compares every row as greater than the cursor.
+pub(crate) fn advanced(
+    table: &str,
+    after: Option<WebhookId>,
+    mut page: impl Iterator<Item = WebhookId>,
+) -> laravel::Result<()> {
+    match after {
+        Some(after) if page.any(|id| id <= after) => Err(laravel::Error::msg(format!(
+            "Paging [{table}] stopped: the keys did not move past [{after}]. ULID keys must be stored upper case."
+        ))),
+        _ => Ok(()),
+    }
+}
 
 /// `id` as the PHP twin spells it in derived ids, cache and lock keys (`Keys::of`): the integer,
 /// or the UUID / ULID in lower case (PHP's models mint lower-case ULIDs), so both runtimes derive
