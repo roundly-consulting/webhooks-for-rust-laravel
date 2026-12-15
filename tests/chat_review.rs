@@ -10,9 +10,7 @@ use package_toolkit_for_rust_laravel::reference::ModelRef;
 use sentinel_for_rust_laravel::data::keys::ImportKey;
 use sentinel_for_rust_laravel::enums::Algorithm;
 use sentinel_for_rust_laravel::sentinel;
-use webhooks_for_rust_laravel::data::{
-    CreateInboundEndpoint, CreateOutboundEndpoint, InboundEndpointOptions,
-};
+use webhooks_for_rust_laravel::data::{CreateInboundEndpoint, CreateOutboundEndpoint, InboundEndpointOptions};
 use webhooks_for_rust_laravel::enums::{InboundStatus, OutboundStatus, RejectionReason, SecretEncoding};
 use webhooks_for_rust_laravel::models::{InboundDelivery, OutboundAttempt, OutboundDelivery, OutboundEndpoint};
 use webhooks_for_rust_laravel::schemes::{EndpointSecrets, IncomingWebhook, SignatureScheme, VerifiedWebhook, schemes};
@@ -50,12 +48,7 @@ fn f1_every_embedded_file_is_packaged() {
     let manifest = std::fs::read_to_string(format!("{}/Cargo.toml", common::DIR)).unwrap();
     let list = &manifest[manifest.find("include = [").unwrap()..];
     let list = &list[..list.find(']').unwrap()];
-    let include: Vec<String> = list
-        .split('"')
-        .skip(1)
-        .step_by(2)
-        .map(str::to_owned)
-        .collect();
+    let include: Vec<String> = list.split('"').skip(1).step_by(2).map(str::to_owned).collect();
     let covered = |path: &str| {
         include.iter().any(|pattern| match pattern.strip_suffix("/**") {
             Some(dir) => path.starts_with(&format!("{dir}/")),
@@ -140,7 +133,11 @@ async fn f3_a_stale_redelivery_is_refused(app: Application) -> laravel::Result<(
     assert_eq!(again.series, finished.series + 1);
     // Its job recorded attempt 1 of the new series.
     let mut row = outbound(finished.id).await?;
-    update!(row { attempts: 1_i64, status: OutboundStatus::Succeeded }).await?;
+    update!(row {
+        attempts: 1_i64,
+        status: OutboundStatus::Succeeded
+    })
+    .await?;
     assert!(matches!(
         api.outbound().redeliver(finished.clone()).await,
         Err(WebhooksError::DeliveryInProgress)
@@ -159,7 +156,10 @@ async fn f4_a_stale_replay_is_refused(_app: Application) -> laravel::Result<()> 
     let api = webhooks().await?;
     api.inbound().replay(delivery.clone()).await?;
     let mut row = inbound(delivery.id).await?;
-    update!(row { status: InboundStatus::Processed }).await?;
+    update!(row {
+        status: InboundStatus::Processed
+    })
+    .await?;
     let before = inbound(delivery.id).await?;
     assert!(matches!(
         api.inbound().replay(delivery).await,
@@ -175,7 +175,11 @@ struct LongType;
 
 #[webhooks_for_rust_laravel::async_trait]
 impl SignatureScheme for LongType {
-    async fn verify(&self, request: &IncomingWebhook, secrets: &EndpointSecrets) -> Result<VerifiedWebhook, WebhooksError> {
+    async fn verify(
+        &self,
+        request: &IncomingWebhook,
+        secrets: &EndpointSecrets,
+    ) -> Result<VerifiedWebhook, WebhooksError> {
         let mac = webhooks_for_rust_laravel::schemes::hex::decode(request.header("x-signature").unwrap_or_default())
             .unwrap_or_default();
         let slot = secrets
@@ -260,11 +264,20 @@ async fn f6_a_blank_idempotency_key_falls_back_to_the_nonce(app: Application) ->
     }
     let _queue = queue::fake();
     let endpoint = nonce_endpoint().await?;
-    send(&app, SignedWebhookRequest::new(&endpoint).key_id("partner").idempotency_key("  "))
-        .await?
-        .assert_status(202);
+    send(
+        &app,
+        SignedWebhookRequest::new(&endpoint)
+            .key_id("partner")
+            .idempotency_key("  "),
+    )
+    .await?
+    .assert_status(202);
     let stored = InboundDelivery::query().first().await?.unwrap();
-    assert!(stored.idempotency_key.starts_with("nonce:"), "{}", stored.idempotency_key);
+    assert!(
+        stored.idempotency_key.starts_with("nonce:"),
+        "{}",
+        stored.idempotency_key
+    );
     Ok(())
 }
 
@@ -275,11 +288,20 @@ async fn f6_an_ignored_idempotency_key_falls_back_to_the_nonce(app: Application)
     }
     let _queue = queue::fake();
     let endpoint = nonce_endpoint().await?;
-    send(&app, SignedWebhookRequest::new(&endpoint).key_id("partner").idempotency_key("abc"))
-        .await?
-        .assert_status(202);
+    send(
+        &app,
+        SignedWebhookRequest::new(&endpoint)
+            .key_id("partner")
+            .idempotency_key("abc"),
+    )
+    .await?
+    .assert_status(202);
     let stored = InboundDelivery::query().first().await?.unwrap();
-    assert!(stored.idempotency_key.starts_with("nonce:"), "{}", stored.idempotency_key);
+    assert!(
+        stored.idempotency_key.starts_with("nonce:"),
+        "{}",
+        stored.idempotency_key
+    );
     Ok(())
 }
 
@@ -313,9 +335,7 @@ async fn f8_a_header_value_the_http_layer_refuses_is_refused_on_save(app: Applic
         let result = webhooks()
             .await?
             .outbound()
-            .create(
-                CreateOutboundEndpoint::new(common::EXAMPLE).header("X-A", value.to_owned()),
-            )
+            .create(CreateOutboundEndpoint::new(common::EXAMPLE).header("X-A", value.to_owned()))
             .await;
         assert!(
             matches!(result, Err(WebhooksError::InvalidHeader { why: "value" })),
@@ -326,9 +346,7 @@ async fn f8_a_header_value_the_http_layer_refuses_is_refused_on_save(app: Applic
     webhooks()
         .await?
         .outbound()
-        .create(
-            CreateOutboundEndpoint::new(common::EXAMPLE).header("X-A", "a\tb".to_owned()),
-        )
+        .create(CreateOutboundEndpoint::new(common::EXAMPLE).header("X-A", "a\tb".to_owned()))
         .await?;
     Ok(())
 }

@@ -65,7 +65,10 @@ fn the_readme_names_what_its_example_uses() {
         assert!(readme.contains(needed), "README is missing `{needed}`");
     }
     let test = std::fs::read_to_string(format!("{}/tests/readme.rs", common::DIR)).unwrap();
-    for line in readme.lines().filter(|line| line.starts_with("use webhooks_for_rust_laravel::")) {
+    for line in readme
+        .lines()
+        .filter(|line| line.starts_with("use webhooks_for_rust_laravel::"))
+    {
         let path = line.trim_start_matches("use ").trim_end_matches(';');
         for name in path
             .rsplit("::")
@@ -75,7 +78,10 @@ fn the_readme_names_what_its_example_uses() {
             .split(", ")
             .filter(|name| *name != "WebhooksServiceProvider")
         {
-            assert!(test.contains(name), "tests/readme.rs doesn't use `{name}` from the README");
+            assert!(
+                test.contains(name),
+                "tests/readme.rs doesn't use `{name}` from the README"
+            );
         }
     }
 }
