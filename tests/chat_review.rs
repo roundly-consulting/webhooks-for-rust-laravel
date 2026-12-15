@@ -279,3 +279,26 @@ async fn f6_an_ignored_idempotency_key_falls_back_to_the_nonce(app: Application)
     assert!(stored.idempotency_key.starts_with("nonce:"), "{}", stored.idempotency_key);
     Ok(())
 }
+
+#[laravel::test(app = common::create)]
+async fn f7_a_test_request_header_replaces_its_default_whatever_the_case(app: Application) -> laravel::Result<()> {
+    let (endpoint, _) = common::inbound(None).await?;
+    let data = SignedWebhookRequest::new(&endpoint)
+        .with_header("content-type", "text/plain")
+        .to_request()
+        .await?;
+    let types: Vec<&str> = data
+        .headers
+        .iter()
+        .filter(|(name, _)| name.eq_ignore_ascii_case("content-type"))
+        .map(|(_, value)| value.as_str())
+        .collect();
+    assert_eq!(types, vec!["text/plain"]);
+    send(
+        &app,
+        SignedWebhookRequest::new(&endpoint).with_header("content-type", "text/plain"),
+    )
+    .await?
+    .assert_status(415);
+    Ok(())
+}

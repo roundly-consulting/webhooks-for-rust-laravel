@@ -66,7 +66,8 @@ impl std::fmt::Debug for SignedWebhookRequest {
 }
 
 fn set(headers: &mut Vec<(String, String)>, name: &str, value: String) {
-    match headers.iter_mut().find(|(known, _)| known == name) {
+    // Header names are case-insensitive: `content-type` replaces the default `Content-Type`.
+    match headers.iter_mut().find(|(known, _)| known.eq_ignore_ascii_case(name)) {
         Some(entry) => entry.1 = value,
         None => headers.push((name.to_owned(), value)),
     }
