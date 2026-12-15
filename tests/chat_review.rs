@@ -1,0 +1,91 @@
+//! Regression pins for the claude.ai chat review (2026-12-15).
+
+mod common;
+
+use common::{PARTNER_SECRET, example_dns, send};
+use laravel::model::{create, update};
+use laravel::queue;
+use laravel::testing::prelude::*;
+use package_toolkit_for_rust_laravel::reference::ModelRef;
+use sentinel_for_rust_laravel::data::keys::ImportKey;
+use sentinel_for_rust_laravel::enums::Algorithm;
+use sentinel_for_rust_laravel::sentinel;
+use webhooks_for_rust_laravel::data::{
+    CreateInboundEndpoint, CreateOutboundEndpoint, InboundEndpointOptions,
+};
+use webhooks_for_rust_laravel::enums::{InboundStatus, OutboundStatus, RejectionReason, SecretEncoding};
+use webhooks_for_rust_laravel::models::{InboundDelivery, OutboundAttempt, OutboundDelivery, OutboundEndpoint};
+use webhooks_for_rust_laravel::schemes::{EndpointSecrets, IncomingWebhook, SignatureScheme, VerifiedWebhook, schemes};
+use webhooks_for_rust_laravel::testing::SignedWebhookRequest;
+use webhooks_for_rust_laravel::{WebhookId, WebhooksError, webhooks};
+
+async fn endpoint() -> laravel::Result<OutboundEndpoint> {
+    Ok(webhooks()
+        .await?
+        .outbound()
+        .create(CreateOutboundEndpoint::new(common::EXAMPLE).events(["*"]))
+        .await?
+        .endpoint)
+}
+
+async fn outbound(id: WebhookId) -> laravel::Result<OutboundDelivery> {
+    Ok(OutboundDelivery::query()
+        .filter(OutboundDelivery::id.eq(id))
+        .first()
+        .await?
+        .unwrap())
+}
+
+async fn inbound(id: WebhookId) -> laravel::Result<InboundDelivery> {
+    Ok(InboundDelivery::query()
+        .filter(InboundDelivery::id.eq(id))
+        .first()
+        .await?
+        .unwrap())
+}
+
+/// Every file `src/` embeds (`include_str!`/`include_bytes!`) ships in the published crate.
+#[test]
+fn f1_every_embedded_file_is_packaged() {
+    let manifest = std::fs::read_to_string(format!("{}/Cargo.toml", common::DIR)).unwrap();
+    let list = &manifest[manifest.find("include = [").unwrap()..];
+    let list = &list[..list.find(']').unwrap()];
+    let include: Vec<String> = list
+        .split('"')
+        .skip(1)
+        .step_by(2)
+        .map(str::to_owned)
+        .collect();
+    let covered = |path: &str| {
+        include.iter().any(|pattern| match pattern.strip_suffix("/**") {
+            Some(dir) => path.starts_with(&format!("{dir}/")),
+            None => path == pattern,
+        })
+    };
+    let mut embedded = Vec::new();
+    let mut dirs = vec![std::path::PathBuf::from(format!("{}/src", common::DIR))];
+    while let Some(dir) = dirs.pop() {
+        for entry in std::fs::read_dir(&dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                dirs.push(path);
+                continue;
+            }
+            let source = std::fs::read_to_string(&path).unwrap();
+            for macro_name in ["include_str!(\"", "include_bytes!(\""] {
+                for (at, _) in source.match_indices(macro_name) {
+                    let rest = &source[at + macro_name.len()..];
+                    let relative = &rest[..rest.find('"').unwrap()];
+                    let resolved = path.parent().unwrap().join(relative);
+                    let resolved = resolved.canonicalize().unwrap();
+                    let root = std::path::Path::new(common::DIR).canonicalize().unwrap();
+                    embedded.push(resolved.strip_prefix(&root).unwrap().to_string_lossy().into_owned());
+                }
+            }
+        }
+    }
+    assert!(embedded.iter().any(|path| path.starts_with("stubs/")), "{embedded:?}");
+    for path in embedded {
+        assert!(covered(&path), "{path} is embedded but not in Cargo.toml `include`");
+    }
+}

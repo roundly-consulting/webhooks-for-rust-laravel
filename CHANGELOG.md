@@ -59,6 +59,7 @@ All notable changes to `webhooks-for-rust-laravel` are documented in this file. 
   environment value reads as unset, so it can't say it.
 - `webhooks:install` prints `laravel migrate`, not the PHP twin's `php artisan migrate`.
 - A broadcast skips (and reports) an endpoint whose encrypted columns no longer decrypt instead of failing for every endpoint.
+- The published crate ships `stubs/`: `webhooks:make-scheme` embeds them, so a crates.io build failed to compile.
 
 ### Removed
 
