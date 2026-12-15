@@ -29,18 +29,30 @@ impl ReplayInboundDelivery {
         let config = WebhooksConfig::current();
         Self::assert_replayable(&delivery, &config)?;
         let (runs, status, queued_at) = (delivery.runs, delivery.status, delivery.queued_at);
-        update!(delivery {
+        // Only the row as the caller saw it: from a stale copy, the run number would go back to
+        // one already finished and its job would never run the handler.
+        let replayed = update!(InboundDelivery::not_trashed()
+            .filter(InboundDelivery::id.eq(delivery.id))
+            .filter(InboundDelivery::runs.eq(runs))
+            .filter(InboundDelivery::status.eq(status)) {
             runs: runs + 1,
             status: InboundStatus::Queued,
             queued_at: Some(clock::now()),
         })
         .await?;
+        if replayed != 1 {
+            return Err(WebhooksError::DeliveryInProgress);
+        }
+        delivery.runs = runs + 1;
         if let Err(error) = queues::inbound(&delivery, true, &config).await {
             // Never stranded in `queued` with no job behind it.
-            update!(delivery {
+            update!(InboundDelivery::query()
+                .filter(InboundDelivery::id.eq(delivery.id))
+                .filter(InboundDelivery::runs.eq(runs + 1))
+                .filter(InboundDelivery::status.eq(InboundStatus::Queued)) {
                 runs: runs,
                 status: status,
-                queued_at: queued_at
+                queued_at: queued_at,
             })
             .await?;
             return Err(error);

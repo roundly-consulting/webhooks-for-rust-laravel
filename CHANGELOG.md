@@ -62,6 +62,7 @@ All notable changes to `webhooks-for-rust-laravel` are documented in this file. 
 - The published crate ships `stubs/`: `webhooks:make-scheme` embeds them, so a crates.io build failed to compile.
 - The retry sweep claims a lost `sending` row (as read: series, attempts, dispatch token) and records its `worker_lost` attempt in one transaction; an attempt number already taken is reported and skipped instead of aborting every later sweep.
 - A redelivery resets the row only as the caller read it (same series, still finished): a stale or racing second redelivery returns `DeliveryInProgress` instead of resetting a series its job is recording into; a bulk redelivery skips such a row.
+- A replay updates the row only as the caller read it (same run number and status): a stale copy returns `DeliveryInProgress` instead of moving the run number back to a finished run and leaving the row `queued` for good.
 
 ### Removed
 

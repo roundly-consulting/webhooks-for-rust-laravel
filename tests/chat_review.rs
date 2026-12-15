@@ -147,3 +147,22 @@ async fn f3_a_stale_redelivery_is_refused(app: Application) -> laravel::Result<(
     assert_eq!(row.status, OutboundStatus::Succeeded);
     Ok(())
 }
+
+#[laravel::test(app = common::create)]
+async fn f4_a_stale_replay_is_refused(_app: Application) -> laravel::Result<()> {
+    let _queue = queue::fake();
+    let (endpoint, _) = common::inbound(None).await?;
+    let delivery = create!(InboundDelivery::factory() { endpoint: &endpoint }).await?;
+    let api = webhooks().await?;
+    api.inbound().replay(delivery.clone()).await?;
+    let mut row = inbound(delivery.id).await?;
+    update!(row { status: InboundStatus::Processed }).await?;
+    let before = inbound(delivery.id).await?;
+    assert!(matches!(
+        api.inbound().replay(delivery).await,
+        Err(WebhooksError::DeliveryInProgress)
+    ));
+    let after = inbound(before.id).await?;
+    assert_eq!((after.runs, after.status), (before.runs, before.status));
+    Ok(())
+}
