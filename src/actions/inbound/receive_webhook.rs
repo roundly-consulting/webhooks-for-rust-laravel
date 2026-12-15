@@ -443,9 +443,12 @@ async fn replay_of_stored(endpoint: &InboundEndpoint, headers: &[(String, String
         .unwrap_or_else(|| Rfc9421Scheme::DEFAULT_ID_HEADER.to_owned());
     let mut candidates: Vec<String> = Vec::new();
     candidates.extend(keys::normalised(header(&id_header)));
-    candidates.extend(keys::normalised(
-        header("idempotency-key").map(keys::header_key).as_deref(),
-    ));
+    // As the pipeline reads it: an `Idempotency-Key` counts only when accepted.
+    if WebhooksConfig::current().accept_idempotency_header {
+        candidates.extend(keys::normalised(
+            header("idempotency-key").map(keys::header_key).as_deref(),
+        ));
+    }
     for nonce in keys::nonces(header("signature-input").unwrap_or_default()) {
         candidates.extend(keys::normalised(Some(&format!("nonce:{nonce}"))));
     }

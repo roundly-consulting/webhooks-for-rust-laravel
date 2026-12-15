@@ -221,3 +221,61 @@ async fn f5_a_scheme_event_type_is_cut_to_the_column(app: Application) -> larave
     schemes().forget("long-type");
     Ok(())
 }
+
+fn create_signing_without_idempotency() -> Application {
+    common::create_signing_with(&[("WEBHOOKS_INBOUND_ACCEPT_IDEMPOTENCY_HEADER", "false")])
+}
+
+/// An RFC 9421 endpoint whose id header the sender never sends: the nonce is the id.
+async fn nonce_endpoint() -> laravel::Result<webhooks_for_rust_laravel::models::InboundEndpoint> {
+    let created = webhooks()
+        .await?
+        .inbound()
+        .create(
+            CreateInboundEndpoint::new()
+                .scheme("rfc9421")
+                .options(InboundEndpointOptions {
+                    scheme_options: Some(vec![("id_header".to_owned(), "x-delivery-id".to_owned())]),
+                    ..InboundEndpointOptions::default()
+                }),
+        )
+        .await?;
+    sentinel()
+        .await?
+        .import_key(
+            ImportKey::new("http", "partner", Algorithm::HmacSha256, PARTNER_SECRET)
+                .owner(ModelRef::of(&created.endpoint)),
+        )
+        .await?;
+    Ok(created.endpoint)
+}
+
+#[laravel::test(app = common::create_signing)]
+async fn f6_a_blank_idempotency_key_falls_back_to_the_nonce(app: Application) -> laravel::Result<()> {
+    if !common::sentinel_binds_endpoints() {
+        return Ok(());
+    }
+    let _queue = queue::fake();
+    let endpoint = nonce_endpoint().await?;
+    send(&app, SignedWebhookRequest::new(&endpoint).key_id("partner").idempotency_key("  "))
+        .await?
+        .assert_status(202);
+    let stored = InboundDelivery::query().first().await?.unwrap();
+    assert!(stored.idempotency_key.starts_with("nonce:"), "{}", stored.idempotency_key);
+    Ok(())
+}
+
+#[laravel::test(app = create_signing_without_idempotency)]
+async fn f6_an_ignored_idempotency_key_falls_back_to_the_nonce(app: Application) -> laravel::Result<()> {
+    if !common::sentinel_binds_endpoints() {
+        return Ok(());
+    }
+    let _queue = queue::fake();
+    let endpoint = nonce_endpoint().await?;
+    send(&app, SignedWebhookRequest::new(&endpoint).key_id("partner").idempotency_key("abc"))
+        .await?
+        .assert_status(202);
+    let stored = InboundDelivery::query().first().await?.unwrap();
+    assert!(stored.idempotency_key.starts_with("nonce:"), "{}", stored.idempotency_key);
+    Ok(())
+}

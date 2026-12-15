@@ -16,7 +16,7 @@ use super::{EndpointSecrets, IncomingWebhook, SignatureScheme, VerifiedWebhook};
 use crate::enums::{RejectionReason, SecretSlot};
 use crate::error::WebhooksError;
 use crate::models::InboundEndpoint;
-use crate::support::clock;
+use crate::support::{clock, keys};
 
 /// RFC 9421 HTTP message signatures, verified by sentinel against a signature profile (its
 /// `max_age` / `clock_skew` replace the tolerance, its nonce store the replay check). The nonce is
@@ -88,7 +88,8 @@ impl SignatureScheme for Rfc9421Scheme {
             return Err(WebhooksError::rejected(RejectionReason::MissingSignature));
         };
         let config = SentinelConfig::current();
-        let configured = crate::config::WebhooksConfig::current().rfc9421_profile;
+        let webhooks = crate::config::WebhooksConfig::current();
+        let configured = webhooks.rfc9421_profile.clone();
         let profile_name = request.option("profile").map_or(configured, str::to_owned);
         let profile = signatures::profile(&config, Some(&profile_name)).map_err(WebhooksError::Sentinel)?;
         let stores = KeyStores::current();
@@ -143,11 +144,14 @@ impl SignatureScheme for Rfc9421Scheme {
             .components
             .iter()
             .any(|component| component.to_ascii_lowercase() == id_header);
+        // An `Idempotency-Key` only stands in for the id when it is accepted and not blank.
+        let idempotency_key = webhooks.accept_idempotency_header
+            && keys::normalised(request.header("idempotency-key").map(keys::header_key).as_deref()).is_some();
         if id.as_deref().is_none_or(str::is_empty)
-            && request.header("idempotency-key").is_none()
+            && !idempotency_key
             && let Some(nonce) = &verified.nonce
         {
-            // No id header and no Idempotency-Key: the signed nonce is the delivery id.
+            // No id header and no usable Idempotency-Key: the signed nonce is the delivery id.
             id = Some(format!("nonce:{nonce}"));
             signed = true;
         }

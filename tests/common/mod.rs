@@ -383,9 +383,14 @@ pub const PARTNER_SECRET: &str = "base64:cGFydG5lci1zaGFyZWQtc2VjcmV0LTMyLWJ5dGV
 /// The app with a `partner` signing ring (config driver) as sentinel's outbound ring: what a
 /// sender holds. The receiver's verify-only copy is imported per test, bound to an endpoint.
 pub fn create_signing() -> Application {
+    create_signing_with(&[])
+}
+
+/// [`create_signing`] with extra env values.
+pub fn create_signing_with(envs: &[(&str, &str)]) -> Application {
     use package_toolkit_for_rust_laravel::config::Secret;
     use sentinel_for_rust_laravel::{RingConfig, SentinelConfig};
-    configure()
+    configure_with(envs)
         .with_config(|config, _| {
             let sentinel = config.section_mut::<SentinelConfig>();
             let mut partner = RingConfig::new("config");
