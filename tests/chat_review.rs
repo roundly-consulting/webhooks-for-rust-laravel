@@ -89,3 +89,39 @@ fn f1_every_embedded_file_is_packaged() {
         assert!(covered(&path), "{path} is embedded but not in Cargo.toml `include`");
     }
 }
+
+#[laravel::test(app = common::create)]
+async fn f2_a_lost_attempt_whose_number_is_taken_does_not_stop_the_sweep(app: Application) -> laravel::Result<()> {
+    example_dns(&app);
+    let queue = queue::fake();
+    let target = endpoint().await?;
+    let past = laravel::now().timestamp() - 60.seconds();
+    let stuck = create!(OutboundDelivery::factory() {
+        endpoint: &target,
+        status: OutboundStatus::Sending,
+        attempts: 0_i64,
+        series: 1_i64,
+        claimed_until: Some(past),
+        dispatch_token: Some("token".to_owned()),
+    })
+    .await?;
+    // Attempt (1, 1) is already recorded: its worker raced the sweep.
+    create!(OutboundAttempt::factory() { delivery: &stuck, series: 1_i64, number: 1_i64 }).await?;
+    let due = create!(OutboundDelivery::factory() {
+        endpoint: &target,
+        status: OutboundStatus::Retrying,
+        next_attempt_at: Some(past),
+        dispatch_token: None::<String>,
+    })
+    .await?;
+    let dispatched = webhooks().await?.outbound().dispatch_due().await?;
+    assert_eq!(dispatched, 1);
+    assert!(outbound(due.id).await?.dispatch_token.is_some());
+    queue.assert_pushed_times::<webhooks_for_rust_laravel::DeliverWebhook>(1);
+    // The conflicting row is left as it was: no half-written recovery.
+    let left = outbound(stuck.id).await?;
+    assert_eq!(left.status, OutboundStatus::Sending);
+    assert_eq!(left.attempts, 0);
+    assert_eq!(left.dispatch_token.as_deref(), Some("token"));
+    Ok(())
+}

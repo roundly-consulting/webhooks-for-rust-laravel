@@ -10,7 +10,7 @@ use crate::enums::{AttemptError, InboundStatus, OutboundStatus};
 use crate::error::WebhooksError;
 use crate::events::{DeliveryFailed, fire};
 use crate::models::{InboundDelivery, OutboundAttempt, OutboundDelivery, OutboundEndpoint};
-use crate::support::{clock, queues};
+use crate::support::{clock, committed, queues};
 
 const CHUNK: u64 = 200;
 
@@ -90,51 +90,89 @@ impl DispatchDueDeliveries {
                 break;
             };
             after = Some(tail);
-            for mut delivery in deliveries {
-                let number = delivery.attempts + 1;
-                let attempt = create!(OutboundAttempt {
-                    delivery_id: delivery.id,
-                    series: delivery.series,
-                    number: number,
-                    manual: delivery.series > 1,
-                    started_at: delivery.claimed_until.unwrap_or(now),
-                    error_code: Some(AttemptError::WorkerLost),
-                    error_message: Some(AttemptError::WorkerLost.as_str().to_owned()),
-                })
-                .await?;
-                let last = number >= delivery.max_attempts;
-                update!(delivery {
-                    attempts: number,
-                    status: if last {
-                        OutboundStatus::Failed
-                    } else {
-                        OutboundStatus::Retrying
-                    },
-                    failed_at: last.then_some(now),
-                    last_error_code: Some(AttemptError::WorkerLost),
-                    last_error_message: Some(AttemptError::WorkerLost.as_str().to_owned()),
-                    claimed_until: None::<Timestamp>,
-                    dispatch_token: None::<String>,
-                    next_attempt_at: (!last).then_some(now),
-                })
-                .await?;
-                // A lost last attempt ends the delivery like any other final failure.
-                fire(DeliveryFailed {
-                    delivery: delivery.clone(),
-                    attempt,
-                    r#final: last,
-                    next_attempt_at: (!last).then_some(now),
-                })
-                .await;
-                if last
-                    && let Some(mut endpoint) = OutboundEndpoint::not_trashed()
-                        .filter(OutboundEndpoint::id.eq(delivery.endpoint_id))
-                        .first()
-                        .await?
-                {
-                    RecordEndpointFailure.execute(&mut endpoint).await?;
+            for delivery in deliveries {
+                match Self::recover(delivery, now).await {
+                    // Its worker (or a parallel sweep) recorded that attempt number first: the row
+                    // is left to it, and the rest of the sweep still runs.
+                    Err(error) if error.is_unique_violation() => laravel::report(laravel::Error::from(error)),
+                    other => other?,
                 }
             }
+        }
+        Ok(())
+    }
+
+    /// Claims one lost row (only as it was read: still `sending`, its claim expired, the same
+    /// series, attempt count and dispatch token) and records its `worker_lost` attempt, both in
+    /// one transaction. A row something else moved on is skipped.
+    async fn recover(delivery: OutboundDelivery, now: Timestamp) -> Result<(), WebhooksError> {
+        let number = delivery.attempts + 1;
+        let last = number >= delivery.max_attempts;
+        let read = delivery;
+        let recovered = committed::transaction(async move || {
+            let mut query = OutboundDelivery::not_trashed()
+                .filter(OutboundDelivery::id.eq(read.id))
+                .filter(OutboundDelivery::status.eq(OutboundStatus::Sending))
+                .filter(OutboundDelivery::claimed_until.lt(now))
+                .filter(OutboundDelivery::series.eq(read.series))
+                .filter(OutboundDelivery::attempts.eq(read.attempts));
+            query = match read.dispatch_token.clone() {
+                Some(token) => query.filter(OutboundDelivery::dispatch_token.eq(token)),
+                None => query.filter(OutboundDelivery::dispatch_token.is_null()),
+            };
+            let claimed = update!(query {
+                attempts: number,
+                status: if last {
+                    OutboundStatus::Failed
+                } else {
+                    OutboundStatus::Retrying
+                },
+                failed_at: last.then_some(now),
+                last_error_code: Some(AttemptError::WorkerLost),
+                last_error_message: Some(AttemptError::WorkerLost.as_str().to_owned()),
+                claimed_until: None::<Timestamp>,
+                dispatch_token: None::<String>,
+                next_attempt_at: (!last).then_some(now),
+            })
+            .await?;
+            if claimed != 1 {
+                return Ok(None);
+            }
+            let attempt = create!(OutboundAttempt {
+                delivery_id: read.id,
+                series: read.series,
+                number: number,
+                manual: read.series > 1,
+                started_at: read.claimed_until.unwrap_or(now),
+                error_code: Some(AttemptError::WorkerLost),
+                error_message: Some(AttemptError::WorkerLost.as_str().to_owned()),
+            })
+            .await?;
+            let delivery = OutboundDelivery::query()
+                .filter(OutboundDelivery::id.eq(read.id))
+                .first()
+                .await?;
+            Ok(delivery.map(|delivery| (delivery, attempt)))
+        })
+        .await?;
+        let Some((delivery, attempt)) = recovered else {
+            return Ok(());
+        };
+        // A lost last attempt ends the delivery like any other final failure.
+        fire(DeliveryFailed {
+            delivery: delivery.clone(),
+            attempt,
+            r#final: last,
+            next_attempt_at: (!last).then_some(now),
+        })
+        .await;
+        if last
+            && let Some(mut endpoint) = OutboundEndpoint::not_trashed()
+                .filter(OutboundEndpoint::id.eq(delivery.endpoint_id))
+                .first()
+                .await?
+        {
+            RecordEndpointFailure.execute(&mut endpoint).await?;
         }
         Ok(())
     }
