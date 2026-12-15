@@ -302,3 +302,30 @@ async fn f7_a_test_request_header_replaces_its_default_whatever_the_case(app: Ap
     .assert_status(415);
     Ok(())
 }
+
+#[laravel::test(app = common::create)]
+async fn f8_a_header_value_the_http_layer_refuses_is_refused_on_save(app: Application) -> laravel::Result<()> {
+    example_dns(&app);
+    for value in ["a\u{1}b", "a\u{7f}b", "a\u{1f}"] {
+        let result = webhooks()
+            .await?
+            .outbound()
+            .create(
+                CreateOutboundEndpoint::new(common::EXAMPLE).header("X-A", value.to_owned()),
+            )
+            .await;
+        assert!(
+            matches!(result, Err(WebhooksError::InvalidHeader { why: "value" })),
+            "{value:?}: {result:?}"
+        );
+    }
+    // A tab is a legal header byte.
+    webhooks()
+        .await?
+        .outbound()
+        .create(
+            CreateOutboundEndpoint::new(common::EXAMPLE).header("X-A", "a\tb".to_owned()),
+        )
+        .await?;
+    Ok(())
+}

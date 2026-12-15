@@ -66,6 +66,7 @@ All notable changes to `webhooks-for-rust-laravel` are documented in this file. 
 - Inbound: an event type a custom scheme returns is cut to the column's 191 characters like the payload's `type`; a longer one failed the insert (500, retried forever) on PostgreSQL and MySQL.
 - RFC 9421: the signed nonce stands in for a missing delivery id unless an `Idempotency-Key` is accepted (`WEBHOOKS_INBOUND_ACCEPT_IDEMPOTENCY_HEADER`) and not blank; a blank or ignored header made a signed request a 400 `missing_id`.
 - `SignedWebhookRequest::with_header` (and `idempotency_key`) replace a header whatever its case: `with_header("content-type", …)` added a second `Content-Type` behind the default one, which the pipeline read.
+- Custom outbound header values refuse every control byte the HTTP layer refuses (all but tab, and DEL), not only CR, LF and NUL: such an endpoint saved, then failed every delivery without ever being disabled.
 
 ### Removed
 

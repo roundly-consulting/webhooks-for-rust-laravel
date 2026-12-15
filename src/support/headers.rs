@@ -74,7 +74,9 @@ fn problem(name: &str, value: &str, overrides: &[String], ssrf: bool) -> Option<
         return Some("name");
     }
     let lower = name.to_ascii_lowercase();
-    if value.contains(['\r', '\n', '\0']) {
+    // Any byte the HTTP layer refuses (control bytes but tab, DEL): stored, it would fail every
+    // delivery without ever disabling the endpoint.
+    if value.contains(['\r', '\n', '\0']) || http::HeaderValue::from_str(value).is_err() {
         return Some("value");
     }
     // `host` only with the SSRF guard off: the guard always sends the vetted host.
