@@ -166,3 +166,58 @@ async fn f4_a_stale_replay_is_refused(_app: Application) -> laravel::Result<()> 
     assert_eq!((after.runs, after.status), (before.runs, before.status));
     Ok(())
 }
+
+#[derive(Debug)]
+struct LongType;
+
+#[webhooks_for_rust_laravel::async_trait]
+impl SignatureScheme for LongType {
+    async fn verify(&self, request: &IncomingWebhook, secrets: &EndpointSecrets) -> Result<VerifiedWebhook, WebhooksError> {
+        let mac = webhooks_for_rust_laravel::schemes::hex::decode(request.header("x-signature").unwrap_or_default())
+            .unwrap_or_default();
+        let slot = secrets
+            .matches(&request.body, &mac, SecretEncoding::Raw)
+            .ok_or(WebhooksError::rejected(RejectionReason::InvalidSignature))?;
+        Ok(VerifiedWebhook::new(
+            request.header("x-delivery-id").map(str::to_owned),
+            None,
+            Some("é".repeat(300)),
+            false,
+            slot,
+        ))
+    }
+}
+
+#[laravel::test(app = common::create)]
+async fn f5_a_scheme_event_type_is_cut_to_the_column(app: Application) -> laravel::Result<()> {
+    let _queue = queue::fake();
+    schemes().extend("long-type", LongType)?;
+    let created = webhooks()
+        .await?
+        .inbound()
+        .create(
+            CreateInboundEndpoint::new()
+                .scheme("long-type")
+                .options(InboundEndpointOptions::default()),
+        )
+        .await?;
+    let sign = |message: &webhooks_for_rust_laravel::schemes::OutgoingWebhook, secrets: &EndpointSecrets| {
+        let mac = secrets.sign(message.body.as_bytes(), SecretEncoding::Raw);
+        webhooks_for_rust_laravel::schemes::SignatureHeaders {
+            headers: vec![
+                (
+                    "X-Signature".to_owned(),
+                    webhooks_for_rust_laravel::schemes::hex::encode(&mac[0]),
+                ),
+                ("X-Delivery-Id".to_owned(), message.id.clone()),
+            ],
+        }
+    };
+    send(&app, SignedWebhookRequest::new(&created.endpoint).sign_using(sign))
+        .await?
+        .assert_status(202);
+    let stored = InboundDelivery::query().first().await?.unwrap();
+    assert_eq!(stored.event_type.unwrap().chars().count(), 191);
+    schemes().forget("long-type");
+    Ok(())
+}

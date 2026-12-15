@@ -48,10 +48,15 @@ impl AcceptInboundDelivery {
                 duplicate: true,
             });
         }
-        let event_type = verified.event_type.clone().or_else(|| match payload.get("type") {
-            Some(Value::String(event_type)) => Some(cut(event_type, 191)),
-            _ => None,
-        });
+        // A scheme's type (an unsigned header, say) fits the column like the payload's.
+        let event_type = verified
+            .event_type
+            .as_deref()
+            .map(|event_type| cut(event_type, 191))
+            .or_else(|| match payload.get("type") {
+                Some(Value::String(event_type)) => Some(cut(event_type, 191)),
+                _ => None,
+            });
         let context = SanitizeContext {
             direction: Direction::Inbound,
             endpoint: package_toolkit_for_rust_laravel::reference::ModelRef::of(endpoint),
