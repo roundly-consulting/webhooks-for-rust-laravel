@@ -90,6 +90,8 @@ fn f1_every_embedded_file_is_packaged() {
     }
 }
 
+const TOKEN: &str = "01jfz3m5q8v2n4k6r9t0w1x2y3";
+
 #[laravel::test(app = common::create)]
 async fn f2_a_lost_attempt_whose_number_is_taken_does_not_stop_the_sweep(app: Application) -> laravel::Result<()> {
     example_dns(&app);
@@ -102,7 +104,8 @@ async fn f2_a_lost_attempt_whose_number_is_taken_does_not_stop_the_sweep(app: Ap
         attempts: 0_i64,
         series: 1_i64,
         claimed_until: Some(past),
-        dispatch_token: Some("token".to_owned()),
+        // A real token fills the `char(26)` column (PostgreSQL pads a shorter one).
+        dispatch_token: Some(TOKEN.to_owned()),
     })
     .await?;
     // Attempt (1, 1) is already recorded: its worker raced the sweep.
@@ -122,7 +125,7 @@ async fn f2_a_lost_attempt_whose_number_is_taken_does_not_stop_the_sweep(app: Ap
     let left = outbound(stuck.id).await?;
     assert_eq!(left.status, OutboundStatus::Sending);
     assert_eq!(left.attempts, 0);
-    assert_eq!(left.dispatch_token.as_deref(), Some("token"));
+    assert_eq!(left.dispatch_token.as_deref(), Some(TOKEN));
     Ok(())
 }
 
