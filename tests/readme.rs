@@ -50,3 +50,32 @@ async fn the_readme_example_works(app: Application) -> laravel::Result<()> {
     queue.assert_pushed::<DeliverWebhook>();
     Ok(())
 }
+
+/// The README's imports are the ones the example needs: each `use` of this crate (and `json!`,
+/// `Application`) is one this test makes too, and the host trait is implemented in the text.
+#[test]
+fn the_readme_names_what_its_example_uses() {
+    let readme = std::fs::read_to_string(format!("{}/README.md", common::DIR)).unwrap();
+    for needed in [
+        "use laravel::Application;",
+        "use serde_json::json;",
+        "use webhooks_for_rust_laravel::{HasWebhooks, WebhooksServiceProvider, webhooks};",
+        "impl HasWebhooks for Team {}",
+    ] {
+        assert!(readme.contains(needed), "README is missing `{needed}`");
+    }
+    let test = std::fs::read_to_string(format!("{}/tests/readme.rs", common::DIR)).unwrap();
+    for line in readme.lines().filter(|line| line.starts_with("use webhooks_for_rust_laravel::")) {
+        let path = line.trim_start_matches("use ").trim_end_matches(';');
+        for name in path
+            .rsplit("::")
+            .next()
+            .unwrap()
+            .trim_matches(['{', '}'])
+            .split(", ")
+            .filter(|name| *name != "WebhooksServiceProvider")
+        {
+            assert!(test.contains(name), "tests/readme.rs doesn't use `{name}` from the README");
+        }
+    }
+}

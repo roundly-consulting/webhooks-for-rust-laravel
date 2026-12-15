@@ -57,11 +57,16 @@ the sender the URL and the secret, which is shown once.
 
 ```rust
 use http_client_rate_limits_for_rust_laravel::HttpClientRateLimitsServiceProvider;
+use laravel::Application;
 use safe_fetch_for_rust_laravel::SafeFetchServiceProvider;
 use sentinel_for_rust_laravel::SentinelServiceProvider;
+use serde_json::json;
 use webhooks_for_rust_laravel::data::{CreateInboundEndpoint, CreateOutboundEndpoint};
 use webhooks_for_rust_laravel::handlers::handlers;
-use webhooks_for_rust_laravel::{WebhooksServiceProvider, webhooks};
+use webhooks_for_rust_laravel::{HasWebhooks, WebhooksServiceProvider, webhooks};
+
+// The model that owns endpoints (`Team`, a `#[model]`) gets `webhook_owner()`.
+impl HasWebhooks for Team {}
 
 Application::configure().with_providers(|providers| {
     providers.add(SentinelServiceProvider);
