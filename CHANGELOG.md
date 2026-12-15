@@ -61,6 +61,7 @@ All notable changes to `webhooks-for-rust-laravel` are documented in this file. 
 - A broadcast skips (and reports) an endpoint whose encrypted columns no longer decrypt instead of failing for every endpoint.
 - The published crate ships `stubs/`: `webhooks:make-scheme` embeds them, so a crates.io build failed to compile.
 - The retry sweep claims a lost `sending` row (as read: series, attempts, dispatch token) and records its `worker_lost` attempt in one transaction; an attempt number already taken is reported and skipped instead of aborting every later sweep.
+- A redelivery resets the row only as the caller read it (same series, still finished): a stale or racing second redelivery returns `DeliveryInProgress` instead of resetting a series its job is recording into; a bulk redelivery skips such a row.
 
 ### Removed
 

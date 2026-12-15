@@ -125,3 +125,25 @@ async fn f2_a_lost_attempt_whose_number_is_taken_does_not_stop_the_sweep(app: Ap
     assert_eq!(left.dispatch_token.as_deref(), Some("token"));
     Ok(())
 }
+
+#[laravel::test(app = common::create)]
+async fn f3_a_stale_redelivery_is_refused(app: Application) -> laravel::Result<()> {
+    example_dns(&app);
+    let _queue = queue::fake();
+    let target = endpoint().await?;
+    let finished = create!(OutboundDelivery::factory() { endpoint: &target, status: OutboundStatus::Failed }).await?;
+    let api = webhooks().await?;
+    let again = api.outbound().redeliver(finished.clone()).await?;
+    assert_eq!(again.series, finished.series + 1);
+    // Its job recorded attempt 1 of the new series.
+    let mut row = outbound(finished.id).await?;
+    update!(row { attempts: 1_i64, status: OutboundStatus::Succeeded }).await?;
+    assert!(matches!(
+        api.outbound().redeliver(finished.clone()).await,
+        Err(WebhooksError::DeliveryInProgress)
+    ));
+    let row = outbound(finished.id).await?;
+    assert_eq!((row.series, row.attempts), (finished.series + 1, 1));
+    assert_eq!(row.status, OutboundStatus::Succeeded);
+    Ok(())
+}

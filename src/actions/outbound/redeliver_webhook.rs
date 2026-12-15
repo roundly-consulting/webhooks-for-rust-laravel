@@ -29,7 +29,16 @@ impl RedeliverWebhook {
         Self::assert_redeliverable(&delivery, endpoint.as_ref())?;
         let config = WebhooksConfig::current();
         let series = delivery.series + 1;
-        update!(delivery {
+        // Only the row as the caller saw it: a stale copy (or a racing redelivery) that the row
+        // has moved on from would reset a series another job is recording into.
+        let reset = update!(OutboundDelivery::not_trashed()
+            .filter(OutboundDelivery::id.eq(delivery.id))
+            .filter(OutboundDelivery::series.eq(delivery.series))
+            .filter(OutboundDelivery::status.is_in([
+                OutboundStatus::Succeeded,
+                OutboundStatus::Failed,
+                OutboundStatus::Cancelled,
+            ])) {
             status: OutboundStatus::Pending,
             series: series,
             attempts: 0_i64,
@@ -40,6 +49,14 @@ impl RedeliverWebhook {
             failed_at: None::<Timestamp>,
         })
         .await?;
+        if reset != 1 {
+            return Err(WebhooksError::DeliveryInProgress);
+        }
+        delivery = OutboundDelivery::query()
+            .filter(OutboundDelivery::id.eq(delivery.id))
+            .first()
+            .await?
+            .ok_or(WebhooksError::DeliveryInProgress)?;
         queues::outbound(&mut delivery, 0, None, &config).await?;
         Ok(delivery)
     }

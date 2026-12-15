@@ -50,8 +50,14 @@ impl RedeliverFailedDeliveries {
                     skipped_pruned += 1;
                     continue;
                 }
-                RedeliverWebhook.execute(delivery).await?;
-                queued += 1;
+                match RedeliverWebhook.execute(delivery).await {
+                    // Another redelivery took the row since this page was read.
+                    Err(WebhooksError::DeliveryInProgress) => {}
+                    other => {
+                        other?;
+                        queued += 1;
+                    }
+                }
             }
         }
         Ok(RedeliveryResult { queued, skipped_pruned })
