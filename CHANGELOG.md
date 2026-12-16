@@ -29,6 +29,10 @@ All notable changes to `webhooks-for-rust-laravel` are documented in this file. 
 - Builds on Laravel Rust 0.3 (`laravel-rust = "0.3"`); migrations take 0.3's `Transaction`, and an
   undecryptable stored value is recognised by 0.3's `DatabaseError::ColumnDecode`. A host that mounts
   the inbound route inside the `web` group now gets 0.3's CSRF `403` instead of `419`.
+- With `ulid-keys` / `ulid-ids`, `OwnerKey` / `WebhookId` are the toolkit's `LowerUlid`: owner keys,
+  the package's own keys and the foreign keys between its tables are bound, stored and printed lower
+  case, as PHP's `HasUlids` writes them, so the sweep, bulk redelivery and prune page through the
+  rows PHP wrote. Ids still read in either case. A ULID-keyed `HasWebhooks` model uses `LowerUlid`.
 
 ### Fixed
 

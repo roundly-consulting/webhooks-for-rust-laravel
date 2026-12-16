@@ -19,9 +19,10 @@ compile_error!("enable one of the `ulid-ids` and `uuid-ids` features, not both")
 /// `ulid-keys` / `uuid-keys` feature (`WEBHOOKS_KEY_TYPE`).
 #[cfg(not(any(feature = "ulid-keys", feature = "uuid-keys")))]
 pub type OwnerKey = i64;
-/// An owner's key (the `ulid-keys` feature).
+/// An owner's key (the `ulid-keys` feature), bound and stored lower case as PHP's `HasUlids`
+/// writes it.
 #[cfg(feature = "ulid-keys")]
-pub type OwnerKey = laravel::str::Ulid;
+pub type OwnerKey = package_toolkit_for_rust_laravel::ulid::LowerUlid;
 /// An owner's key (the `uuid-keys` feature).
 #[cfg(feature = "uuid-keys")]
 pub type OwnerKey = laravel::str::Uuid;
@@ -32,9 +33,10 @@ pub type OwnerKey = laravel::str::Uuid;
 /// order stays creation order.
 #[cfg(not(any(feature = "ulid-ids", feature = "uuid-ids")))]
 pub type WebhookId = i64;
-/// The package's own keys (the `ulid-ids` feature).
+/// The package's own keys (the `ulid-ids` feature), bound and stored lower case as PHP's
+/// `HasUlids` writes them.
 #[cfg(feature = "ulid-ids")]
-pub type WebhookId = laravel::str::Ulid;
+pub type WebhookId = package_toolkit_for_rust_laravel::ulid::LowerUlid;
 /// The package's own keys (the `uuid-ids` feature).
 #[cfg(feature = "uuid-ids")]
 pub type WebhookId = laravel::str::Uuid;
@@ -67,8 +69,8 @@ pub const fn primary_key_type() -> &'static str {
 
 /// `key` read in a canonical spelling only, so one row never answers to many keys: an integer as
 /// `5` or `"5"` (never `"05"`, `"+5"`, `" 5"`); a UUID in its lowercase hyphenated form; a ULID in
-/// its 26 characters, all upper case (as `Ulid` prints it) or all lower case (as PHP's `HasUlids`
-/// stores it).
+/// its 26 characters, all lower case (as PHP's `HasUlids` and `LowerUlid` store it) or all upper
+/// case (as Laravel Rust's `Ulid` prints it).
 macro_rules! canonical_parser {
     ($name:ident, $key:ty, $uuid:literal, $ulid:literal) => {
         #[must_use]
@@ -126,8 +128,8 @@ macro_rules! page_by_id {
 pub(crate) use page_by_id;
 
 /// Fails when a page holds a key at or before the walk's cursor `after`: the next page would repeat
-/// this one forever. Laravel Rust binds a ULID upper case, so a table holding lower-case ULIDs (PHP's
-/// `HasUlids`) compares every row as greater than the cursor.
+/// this one forever. ULIDs bind lower case (PHP's `HasUlids`), so a table that mixes cases (rows
+/// an older build wrote upper case) doesn't page in time order.
 pub(crate) fn advanced(
     table: &str,
     after: Option<WebhookId>,
@@ -135,9 +137,27 @@ pub(crate) fn advanced(
 ) -> laravel::Result<()> {
     match after {
         Some(after) if page.any(|id| id <= after) => Err(laravel::Error::msg(format!(
-            "Paging [{table}] stopped: the keys did not move past [{after}]. ULID keys must be stored upper case."
+            "Paging [{table}] stopped: the keys did not move past [{after}]. ULID keys must be stored lower case."
         ))),
         _ => Ok(()),
+    }
+}
+
+/// An id that names no row: `0`, the nil UUID or the all-zero ULID. What a command looks up for
+/// an id it can't parse (so the lookup answers "not found"), and an unsaved row's placeholder.
+#[must_use]
+pub(crate) fn unmatched_id() -> WebhookId {
+    #[cfg(not(any(feature = "ulid-ids", feature = "uuid-ids")))]
+    {
+        0
+    }
+    #[cfg(feature = "uuid-ids")]
+    {
+        laravel::str::Uuid::nil()
+    }
+    #[cfg(feature = "ulid-ids")]
+    {
+        laravel::str::Ulid::from(0_u128).into()
     }
 }
 
@@ -186,10 +206,10 @@ mod tests {
     #[cfg(feature = "ulid-ids")]
     #[test]
     fn ulid_ids_are_canonical() {
-        let spelled = "01HZY3M5Q8V2N4K6R9T0W1X2Y3";
+        let spelled = "01hzy3m5q8v2n4k6r9t0w1x2y3";
         let parsed = parse_webhook_id(spelled);
         assert_eq!(parsed.map(|id| id.to_string()).as_deref(), Some(spelled));
-        assert_eq!(parse_webhook_id(&spelled.to_lowercase()), parsed);
+        assert_eq!(parse_webhook_id(&spelled.to_uppercase()), parsed);
         assert_eq!(parse_webhook_id("01HZY3M5Q8V2N4K6R9T0W1x2y3"), None);
         assert_eq!(primary_key_type(), "ulid");
     }

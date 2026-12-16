@@ -177,7 +177,7 @@ pub async fn rotate_secret(
         .map(|grace| grace.parse::<i64>().unwrap_or(i64::MAX))
         .map(|grace| clock::plus(clock::now(), grace));
     let api = webhooks().await?;
-    let id = endpoint_id(&endpoint).unwrap_or_default();
+    let id = endpoint_id(&endpoint).unwrap_or_else(crate::ids::unmatched_id);
     let rotated = if direction == "inbound" {
         match api.inbound().find(id).await {
             Ok(mut found) => api.inbound().rotate_secret(&mut found, until, None).await,
@@ -236,7 +236,11 @@ pub async fn redeliver(
                 }
             }
         };
-        let Ok(found) = api.outbound().find(endpoint_id(&endpoint).unwrap_or_default()).await else {
+        let Ok(found) = api
+            .outbound()
+            .find(endpoint_id(&endpoint).unwrap_or_else(crate::ids::unmatched_id))
+            .await
+        else {
             console.error(line("endpoint_not_found"));
             return Ok(FAILURE);
         };
@@ -436,7 +440,7 @@ pub async fn enable(
         return Ok(INVALID);
     }
     let api = webhooks().await?;
-    let id = endpoint_id(&endpoint).unwrap_or_default();
+    let id = endpoint_id(&endpoint).unwrap_or_else(crate::ids::unmatched_id);
     let enabled = if direction == "inbound" {
         match api.inbound().find(id).await {
             Ok(found) => api.inbound().enable(found).await.map(|_| ()),
@@ -469,7 +473,11 @@ pub async fn ping(
     console: &mut Console,
 ) -> laravel::Result<u8> {
     let api = webhooks().await?;
-    let pinged = match api.outbound().find(endpoint_id(&endpoint).unwrap_or_default()).await {
+    let pinged = match api
+        .outbound()
+        .find(endpoint_id(&endpoint).unwrap_or_else(crate::ids::unmatched_id))
+        .await
+    {
         Ok(found) => api.outbound().ping(&found).await,
         Err(error) => Err(error),
     };

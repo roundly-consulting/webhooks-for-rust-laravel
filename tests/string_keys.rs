@@ -209,3 +209,49 @@ fn a_key_type_other_than_the_build_stores_stops_the_boot() {
         }
     }
 }
+
+/// Q28: ULID owner keys and the package's own ULID keys are bound and stored lower case, as PHP's
+/// `HasUlids` writes them, so rows the PHP twin wrote match on PostgreSQL and SQLite.
+#[cfg(all(feature = "ulid-keys", feature = "ulid-ids"))]
+#[laravel::test(app = common::create)]
+async fn ulid_keys_are_stored_lower_case(app: Application) -> laravel::Result<()> {
+    common::local_fake(&app);
+    let _queue = queue::fake();
+    let team = common::team("Acme").await?;
+    let upper = ModelRef::new("Team", team.id.to_string().to_uppercase());
+    let outbound = webhooks()
+        .await?
+        .for_owner(upper)
+        .outbound()
+        .create(CreateOutboundEndpoint::new("http://local.test/hook").events(["*"]))
+        .await?;
+    let delivery = webhooks()
+        .await?
+        .outbound()
+        .send(&outbound.endpoint, "invoice.paid", serde_json::json!({}), None)
+        .await?;
+
+    let column = |table: &'static str, column: &'static str| async move {
+        laravel::db::table(table).select([column]).pluck::<String>(column).await
+    };
+    let lower = |id: String| vec![id.to_lowercase()];
+    assert_eq!(column("teams", "id").await?, lower(team.id.to_string()));
+    assert_eq!(
+        column("webhook_outbound_endpoints", "owner_id").await?,
+        lower(team.id.to_string())
+    );
+    assert_eq!(
+        column("webhook_outbound_endpoints", "id").await?,
+        lower(outbound.endpoint.id.to_string())
+    );
+    assert_eq!(
+        column("webhook_outbound_deliveries", "endpoint_id").await?,
+        lower(outbound.endpoint.id.to_string())
+    );
+    assert_eq!(
+        column("webhook_outbound_deliveries", "id").await?,
+        lower(delivery.id.to_string())
+    );
+    assert_eq!(delivery.id.to_string(), delivery.id.to_string().to_lowercase());
+    Ok(())
+}

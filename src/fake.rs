@@ -519,7 +519,7 @@ fn pending(
     config: &WebhooksConfig,
 ) -> OutboundDelivery {
     OutboundDelivery {
-        id: crate::ids::WebhookId::default(),
+        id: crate::ids::unmatched_id(),
         public_id,
         endpoint_id: endpoint.id,
         event_type: event_type.to_owned(),

@@ -52,7 +52,12 @@ async fn send_assertions_pass_and_fail(app: Application) -> laravel::Result<()> 
         .outbound()
         .send(&invoices, "invoice.paid", json!({"invoice": 42}), None)
         .await?;
-    assert_eq!(delivery.id, webhooks_for_rust_laravel::WebhookId::default());
+    // An unsaved delivery: the zero id (0, the nil UUID or the all-zero ULID).
+    assert!(
+        delivery.id.to_string().chars().all(|c| matches!(c, '0' | '-')),
+        "{}",
+        delivery.id
+    );
     assert!(delivery.webhook_id().starts_with("msg_"));
     assert_eq!(OutboundDelivery::query().count().await?, 0);
     queue.assert_nothing_pushed();
