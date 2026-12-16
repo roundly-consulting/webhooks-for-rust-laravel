@@ -30,7 +30,7 @@ pub(crate) fn read(stored: Option<&str>) -> Option<String> {
 /// decrypts).
 pub(crate) fn undecodable(error: &laravel::Error) -> bool {
     matches!(
-        error.downcast_ref::<laravel::db::sqlx::Error>(),
-        Some(laravel::db::sqlx::Error::ColumnDecode { .. })
+        error.downcast_ref::<laravel::db::DatabaseError>(),
+        Some(laravel::db::DatabaseError::ColumnDecode { .. })
     )
 }

@@ -24,6 +24,12 @@ All notable changes to `webhooks-for-rust-laravel` are documented in this file. 
   (`WEBHOOKS_PRIMARY_KEY_TYPE`). `OwnerKey`, `WebhookId`, `owner_key_type()`, `primary_key_type()`
   and `parse_webhook_id()` name the build's types; the key settings take PHP's spellings.
 
+### Changed
+
+- Builds on Laravel Rust 0.3 (`laravel-rust = "0.3"`); migrations take 0.3's `Transaction`, and an
+  undecryptable stored value is recognised by 0.3's `DatabaseError::ColumnDecode`. A host that mounts
+  the inbound route inside the `web` group now gets 0.3's CSRF `403` instead of `419`.
+
 ### Fixed
 
 - The retry sweep, lost-attempt recovery, inbound requeue, bulk redelivery and prune page on the

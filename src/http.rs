@@ -11,7 +11,7 @@ use crate::contract::webhooks;
 
 /// Mounts `POST {prefix}/{key}` on `route`. The provider mounts it (`WEBHOOKS_INBOUND_ROUTE`);
 /// with the route off, a host mounts it itself, inside its own group to add middleware or a
-/// domain. Never inside the `web` group: its session and CSRF check refuse every sender (419).
+/// domain. Never inside the `web` group: its session and CSRF check refuse every sender (403).
 ///
 /// The route reads its body without the framework's 2 MB limit: the pipeline reads at most the
 /// endpoint's own limit and answers a larger body with its problem JSON (and `WebhookRejected`).

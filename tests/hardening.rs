@@ -153,9 +153,15 @@ async fn a_host_listener_failing_after_the_commit_returns_the_stored_delivery(ap
     Ok(())
 }
 
+/// Deliveries kept forever, so a prune clears bodies and deletes no row.
+#[cfg(not(any(feature = "ulid-ids", feature = "uuid-ids")))]
+fn keep_deliveries() -> Application {
+    common::configure_with(&[("WEBHOOKS_DELIVERY_RETENTION_DAYS", "forever")]).create()
+}
+
 // Bulk-inserts integer-keyed rows in SQL: the integer-keyed build only.
 #[cfg(not(any(feature = "ulid-ids", feature = "uuid-ids")))]
-#[laravel::test(app = common::create)]
+#[laravel::test(app = keep_deliveries)]
 async fn prune_never_clears_a_body_that_was_redelivered_meanwhile(app: Application) -> laravel::Result<()> {
     if common::on_postgres() {
         return Ok(()); // a SQLite trigger redelivers mid-prune
@@ -186,11 +192,17 @@ async fn prune_never_clears_a_body_that_was_redelivered_meanwhile(app: Applicati
          WHERE id = {last}; END"
     );
     laravel::db::connection(&laravel::db::manager().default_connection_name())?
-        .query(laravel::db::sqlx::AssertSqlSafe(trigger))
+        .query(laravel::db::AssertSqlSafe(trigger))
         .statement()
         .await?;
-    let result = webhooks().await?.prune(PruneOptions::default()).await?;
-    assert_eq!(result.outbound_bodies, 500);
+    webhooks().await?.prune(PruneOptions::default()).await?;
+    // Counted in the table, not from the result: Laravel Rust 0.3 counts a SQLite update's
+    // changes as a `total_changes()` delta, so the trigger's own update adds one.
+    let cleared = OutboundDelivery::query()
+        .filter(OutboundDelivery::body.is_null())
+        .count()
+        .await?;
+    assert_eq!(cleared, 500);
     assert_eq!(reload(last).await?.body.as_deref(), Some("raw:{}"));
     Ok(())
 }

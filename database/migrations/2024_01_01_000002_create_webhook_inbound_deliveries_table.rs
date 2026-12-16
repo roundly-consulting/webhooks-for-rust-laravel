@@ -1,9 +1,9 @@
 //! The inbound deliveries table, column for column the PHP twin's migration: one verified
 //! request, its (sanitized, optionally encrypted) payload and its processing runs.
 
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("webhook_inbound_deliveries", |table| {
             // `WEBHOOKS_PRIMARY_KEY_TYPE`: the `uuid-ids` / `ulid-ids` feature picks the package's keys.

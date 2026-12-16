@@ -1,9 +1,9 @@
 //! The outbound deliveries table, column for column the PHP twin's migration: one message to one
 //! endpoint, its stored body and its retry state.
 
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("webhook_outbound_deliveries", |table| {
             // `WEBHOOKS_PRIMARY_KEY_TYPE`: the `uuid-ids` / `ulid-ids` feature picks the package's keys.
