@@ -60,12 +60,12 @@ features = ["sqlite"]
 
 [dependencies]
 laravel-rust = { version = "0.3", default-features = false, features = ["database"] }
-package-toolkit-for-rust-laravel = { version = "0.1", path = "../package-toolkit-for-rust-laravel", features = ["database"] }
-enums-for-rust-laravel = { version = "0.1", path = "../enums-for-rust-laravel" }
-crypto-for-rust-laravel = { version = "0.1", path = "../crypto-for-rust-laravel" }
-sentinel-for-rust-laravel = { version = "0.1", path = "../sentinel-for-rust-laravel" }
-safe-fetch-for-rust-laravel = { version = "0.1", path = "../safe-fetch-for-rust-laravel" }
-http-client-rate-limits-for-rust-laravel = { version = "0.1", path = "../http-client-rate-limits-for-rust-laravel" }
+package-toolkit-for-rust-laravel = { version = "0.1", features = ["database"] }
+enums-for-rust-laravel = { version = "0.1" }
+crypto-for-rust-laravel = { version = "0.1" }
+sentinel-for-rust-laravel = { version = "0.1" }
+safe-fetch-for-rust-laravel = { version = "0.1" }
+http-client-rate-limits-for-rust-laravel = { version = "0.1" }
 bytes = "1"
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 http = "1"
@@ -81,7 +81,7 @@ ulid = "1"
 
 [dev-dependencies]
 laravel-rust = { version = "0.3", default-features = false, features = ["database-sqlite"] }
-testing-for-rust-laravel = { version = "0.1", path = "../testing-for-rust-laravel", features = ["schema"] }
+testing-for-rust-laravel = { version = "0.1", features = ["schema"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "time", "net", "io-util"] }
 
 [lints.rust]
