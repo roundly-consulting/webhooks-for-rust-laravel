@@ -4,6 +4,16 @@ All notable changes to `webhooks-for-rust-laravel` are documented in this file. 
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Changed
+
+- Builds on Laravel Rust 0.4 (`laravel-rust = "0.4"`), with the roundly crates at 0.2 and the
+  `ulid` crate 3 (for the upper-case wire ids, unchanged).
+- **Breaking:** `OwnerKey` (`ulid-keys`) and `WebhookId` (`ulid-ids`) are `laravel::str::Ulid`, not
+  the toolkit's removed `LowerUlid`; they still bind and store lower case, and mixed-case spellings
+  still name no row.
+
 ## 0.1.0 - 2026-12-16
 
 ### Added

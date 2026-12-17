@@ -22,7 +22,7 @@ pub type OwnerKey = i64;
 /// An owner's key (the `ulid-keys` feature), bound and stored lower case as PHP's `HasUlids`
 /// writes it.
 #[cfg(feature = "ulid-keys")]
-pub type OwnerKey = package_toolkit_for_rust_laravel::ulid::LowerUlid;
+pub type OwnerKey = laravel::str::Ulid;
 /// An owner's key (the `uuid-keys` feature).
 #[cfg(feature = "uuid-keys")]
 pub type OwnerKey = laravel::str::Uuid;
@@ -36,7 +36,7 @@ pub type WebhookId = i64;
 /// The package's own keys (the `ulid-ids` feature), bound and stored lower case as PHP's
 /// `HasUlids` writes them.
 #[cfg(feature = "ulid-ids")]
-pub type WebhookId = package_toolkit_for_rust_laravel::ulid::LowerUlid;
+pub type WebhookId = laravel::str::Ulid;
 /// The package's own keys (the `uuid-ids` feature).
 #[cfg(feature = "uuid-ids")]
 pub type WebhookId = laravel::str::Uuid;
@@ -69,8 +69,8 @@ pub const fn primary_key_type() -> &'static str {
 
 /// `key` read in a canonical spelling only, so one row never answers to many keys: an integer as
 /// `5` or `"5"` (never `"05"`, `"+5"`, `" 5"`); a UUID in its lowercase hyphenated form; a ULID in
-/// its 26 characters, all lower case (as PHP's `HasUlids` and `LowerUlid` store it) or all upper
-/// case (as Laravel Rust's `Ulid` prints it).
+/// its 26 characters, all lower case (as PHP's `HasUlids` and Laravel Rust's `Ulid` store it) or all
+/// upper case (the ULID spec's spelling); mixed case names no row.
 macro_rules! canonical_parser {
     ($name:ident, $key:ty, $uuid:literal, $ulid:literal) => {
         #[must_use]
@@ -89,11 +89,8 @@ macro_rules! canonical_parser {
             #[cfg(feature = $ulid)]
             {
                 match key {
-                    RefKey::String(id) if *id == id.to_ascii_uppercase() || *id == id.to_ascii_lowercase() => id
-                        .parse::<$key>()
-                        .ok()
-                        .filter(|ulid| ulid.to_string().eq_ignore_ascii_case(id)),
-                    _ => None,
+                    RefKey::String(id) => package_toolkit_for_rust_laravel::ulid::parse_one_case(id),
+                    RefKey::Int(_) => None,
                 }
             }
         }
@@ -157,7 +154,7 @@ pub(crate) fn unmatched_id() -> WebhookId {
     }
     #[cfg(feature = "ulid-ids")]
     {
-        laravel::str::Ulid::from(0_u128).into()
+        package_toolkit_for_rust_laravel::ulid::nil()
     }
 }
 
@@ -239,6 +236,10 @@ mod tests {
         let parsed = parse_owner_key(&RefKey::String(spelled.into()));
         assert!(parsed.is_some());
         assert_eq!(parse_owner_key(&RefKey::String(spelled.to_lowercase())), parsed);
+        assert_eq!(
+            parse_owner_key(&RefKey::String("01HZY3M5Q8V2N4K6R9T0W1x2y3".into())),
+            None
+        );
         assert_eq!(parse_owner_key(&RefKey::Int(5)), None);
         assert_eq!(owner_key_type(), "ulid");
     }

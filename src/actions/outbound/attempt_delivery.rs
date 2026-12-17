@@ -289,8 +289,9 @@ impl AttemptDelivery {
             .max_wait(Duration::from_secs(u64::try_from(config.max_delay.get()).unwrap_or(0)));
         let budget = Duration::from_secs(u64::try_from(config.total_timeout.get()).unwrap_or(30));
         let transfer = limit.handle(async {
-            // The whole transfer, the body included, within the time budget.
-            tokio::time::timeout(budget, self.transfer(delivery, endpoint, config))
+            // The whole transfer, the body included, within the time budget. Boxed: the transfer
+            // future is large (clippy `large_futures` on Laravel Rust 0.4).
+            tokio::time::timeout(budget, Box::pin(self.transfer(delivery, endpoint, config)))
                 .await
                 .unwrap_or(Err(Failed::TimedOut))
         });
