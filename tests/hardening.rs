@@ -94,21 +94,52 @@ async fn an_endpoint_that_no_longer_decrypts_records_an_unexpected_attempt(app: 
     Ok(())
 }
 
-#[laravel::test(app = common::create)]
+fn status_write_refused() -> Application {
+    common::create_for_ddl("status_write_refused")
+}
+
+/// A trigger that refuses every write moving a delivery to `retrying`, in the driver's dialect.
+async fn refuse_retrying(installed: bool) -> laravel::Result<()> {
+    let sql = match (installed, common::on_mysql(), common::on_postgres()) {
+        (true, true, _) => {
+            "CREATE TRIGGER webhooks_fail_retrying BEFORE UPDATE ON webhook_outbound_deliveries FOR EACH ROW \
+             BEGIN IF NEW.status = 'retrying' AND NOT (OLD.status <=> NEW.status) THEN \
+             SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'refused'; END IF; END"
+        }
+        (true, _, true) => {
+            "CREATE FUNCTION webhooks_fail_retrying() RETURNS trigger LANGUAGE plpgsql AS \
+             'BEGIN RAISE EXCEPTION ''refused''; END'; \
+             CREATE TRIGGER webhooks_fail_retrying BEFORE UPDATE OF status ON webhook_outbound_deliveries \
+             FOR EACH ROW WHEN (NEW.status = 'retrying') EXECUTE FUNCTION webhooks_fail_retrying()"
+        }
+        (true, _, _) => {
+            "CREATE TRIGGER webhooks_fail_retrying BEFORE UPDATE OF status ON webhook_outbound_deliveries \
+             WHEN NEW.status = 'retrying' BEGIN SELECT RAISE(ABORT, 'refused'); END"
+        }
+        (false, _, true) => {
+            "DROP TRIGGER webhooks_fail_retrying ON webhook_outbound_deliveries; \
+             DROP FUNCTION webhooks_fail_retrying()"
+        }
+        (false, _, _) => "DROP TRIGGER webhooks_fail_retrying",
+    };
+    // Fixed SQL, no input; unprepared because MySQL can't prepare a trigger body.
+    laravel::db::connection(&laravel::db::manager().default_connection_name())?
+        .query(laravel::db::AssertSqlSafe(sql))
+        .unprepared()
+        .await?;
+    Ok(())
+}
+
+#[laravel::test(app = status_write_refused)]
 async fn a_failed_status_write_leaves_the_row_for_the_sweep(app: Application) -> laravel::Result<()> {
-    if common::on_postgres() {
-        return Ok(()); // a SQLite trigger fails the write
+    if common::on_mysql() {
+        app.command("migrate:fresh --force").await.assert_successful();
     }
     common::local_fake(&app);
     let _queue = queue::fake();
     let server = Server::start(vec![("/hook", status(500))]).await;
     let (_, delivery) = queued(&server).await?;
-    laravel::db::query!(
-        "CREATE TRIGGER webhooks_fail_retrying BEFORE UPDATE OF status ON webhook_outbound_deliveries \
-         WHEN NEW.status = 'retrying' BEGIN SELECT RAISE(ABORT, 'refused'); END"
-    )
-    .statement()
-    .await?;
+    refuse_retrying(true).await?;
     let stuck = common::attempt(&app, delivery.id).await?;
     // Nothing half-written: the attempt and the bookkeeping rolled back together, the claim stays.
     assert_eq!(stuck.status, OutboundStatus::Sending);
@@ -116,9 +147,7 @@ async fn a_failed_status_write_leaves_the_row_for_the_sweep(app: Application) ->
     assert!(stuck.claimed_until.is_some());
     assert!(attempts_of(delivery.id).await?.is_empty());
 
-    laravel::db::query!("DROP TRIGGER webhooks_fail_retrying")
-        .statement()
-        .await?;
+    refuse_retrying(false).await?;
     app.travel(10.minutes());
     webhooks().await?.outbound().dispatch_due().await?;
     let recovered = reload(delivery.id).await?;
@@ -163,8 +192,10 @@ fn keep_deliveries() -> Application {
 #[cfg(not(any(feature = "ulid-ids", feature = "uuid-ids")))]
 #[laravel::test(app = keep_deliveries)]
 async fn prune_never_clears_a_body_that_was_redelivered_meanwhile(app: Application) -> laravel::Result<()> {
-    if common::on_postgres() {
-        return Ok(()); // a SQLite trigger redelivers mid-prune
+    // A SQLite trigger redelivers mid-prune: MySQL refuses a trigger that writes its own table
+    // (error 1442), so no other driver runs it.
+    if common::on_postgres() || common::on_mysql() {
+        return Ok(());
     }
     common::local_fake(&app);
     let endpoint = common::outbound("http://local.test/hook").await?;

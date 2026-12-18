@@ -88,8 +88,28 @@ pub fn on_postgres() -> bool {
     std::env::var("DB_CONNECTION").is_ok_and(|driver| driver == "pgsql")
 }
 
-/// The test application with extra environment.
-pub fn configure_with(envs: &[(&str, &str)]) -> ApplicationBuilder {
+pub fn on_mysql() -> bool {
+    std::env::var("DB_CONNECTION").is_ok_and(|driver| driver == "mysql")
+}
+
+/// The test application on a database of its own (`webhooks_<name>`) without the per-test
+/// transaction, for a test that runs DDL: MySQL commits the test's transaction (and its
+/// savepoints) at the first DDL statement. Start the test with `migrate:fresh --force`. The other
+/// drivers keep [`create`]'s per-test transaction.
+pub fn create_for_ddl(name: &str) -> Application {
+    if !on_mysql() {
+        return create();
+    }
+    let url = std::env::var("DATABASE_URL").unwrap_or_default();
+    let url = match url.rfind('/') {
+        Some(slash) => format!("{}/webhooks_{name}", &url[..slash]),
+        None => url,
+    };
+    base(&[("DATABASE_URL", &url)]).create()
+}
+
+/// The test application with extra environment, on the configured database itself.
+fn base(envs: &[(&str, &str)]) -> ApplicationBuilder {
     let mut all = database();
     all.extend([
         ("APP_KEY".to_owned(), APP_KEY.to_owned()),
@@ -119,7 +139,11 @@ pub fn configure_with(envs: &[(&str, &str)]) -> ApplicationBuilder {
         })
         .with_envs(all)
         .with_migrations(fixture_migrations())
-        .refresh_database()
+}
+
+/// The test application with extra environment.
+pub fn configure_with(envs: &[(&str, &str)]) -> ApplicationBuilder {
+    base(envs).refresh_database()
 }
 
 pub fn configure() -> ApplicationBuilder {
