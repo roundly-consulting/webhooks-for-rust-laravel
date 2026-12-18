@@ -85,7 +85,7 @@ jobs:
         run: cargo test --doc --workspace --features "$FEATURES"
 
   # Owners and the package's own keys as UUIDs or ULIDs (`*-keys` + `*-ids`, sentinel's key owners
-  # alike), on SQLite and PostgreSQL.
+  # alike), on SQLite, PostgreSQL and MySQL.
   test-keys:
     name: String keys (${{ matrix.keys }}, ${{ matrix.driver }})
     runs-on: ubuntu-latest
@@ -93,13 +93,18 @@ jobs:
       fail-fast: true
       matrix:
         keys: [uuid, ulid]
-        driver: [sqlite, postgres]
+        driver: [sqlite, postgres, mysql]
     services:
       postgres:
         image: postgres:16
         env: { POSTGRES_DB: testing, POSTGRES_USER: testing, POSTGRES_PASSWORD: secret }
         ports: ["5432:5432"]
         options: --health-cmd pg_isready --health-interval 2s --health-retries 30
+      mysql:
+        image: mysql:8.4
+        env: { MYSQL_DATABASE: testing, MYSQL_ROOT_PASSWORD: secret }
+        ports: ["3306:3306"]
+        options: --health-cmd "mysqladmin ping -h 127.0.0.1 -psecret" --health-interval 2s --health-retries 30
     steps:
       - uses: actions/checkout@v7
         with: { path: "${{ github.event.repository.name }}", persist-credentials: false }
@@ -109,8 +114,8 @@ jobs:
         with: { workspaces: "${{ github.event.repository.name }}" }
       - working-directory: ${{ github.event.repository.name }}
         env:
-          DB_CONNECTION: ${{ matrix.driver == 'postgres' && 'pgsql' || 'sqlite' }}
-          DATABASE_URL: ${{ matrix.driver == 'postgres' && 'postgres://testing:secret@127.0.0.1:5432/testing' || 'sqlite::memory:' }}
+          DB_CONNECTION: ${{ matrix.driver == 'postgres' && 'pgsql' || matrix.driver }}
+          DATABASE_URL: ${{ matrix.driver == 'postgres' && 'postgres://testing:secret@127.0.0.1:5432/testing' || matrix.driver == 'mysql' && 'mysql://root:secret@127.0.0.1:3306/testing' || 'sqlite::memory:' }}
         run: cargo test --workspace --no-fail-fast --features "${{ matrix.driver }},${{ matrix.keys }}-keys,${{ matrix.keys }}-ids,sentinel-for-rust-laravel/${{ matrix.keys }}-actor-keys"
 
   test-pgsql:
@@ -132,3 +137,25 @@ jobs:
       - working-directory: ${{ github.event.repository.name }}
         env: { DB_CONNECTION: pgsql, DATABASE_URL: "postgres://testing:secret@127.0.0.1:5432/testing" }
         run: cargo test --workspace --features postgres --no-fail-fast
+
+  # Real-engine leg: the same tests on MySQL, as the PHP twin.
+  test-mysql:
+    name: MySQL
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env: { MYSQL_DATABASE: testing, MYSQL_ROOT_PASSWORD: secret }
+        ports: ["3306:3306"]
+        options: --health-cmd "mysqladmin ping -h 127.0.0.1 -psecret" --health-interval 2s --health-retries 30
+    steps:
+      - uses: actions/checkout@v7
+        with: { path: "${{ github.event.repository.name }}", persist-credentials: false }
+      - run: bash ${{ github.event.repository.name }}/.github/scripts/checkout-siblings.sh ${{ github.event.repository.name }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: "${{ github.event.repository.name }}" }
+      # Root: the test runner creates a database per test.
+      - working-directory: ${{ github.event.repository.name }}
+        env: { DB_CONNECTION: mysql, DATABASE_URL: "mysql://root:secret@127.0.0.1:3306/testing" }
+        run: cargo test --workspace --features mysql --no-fail-fast
